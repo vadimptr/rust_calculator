@@ -23,6 +23,7 @@ import type { Buildings, PrivilegeZone } from '../blueprint/privilege.ts';
 import { cornerPosts, gableWalls, hipRoofs, triangleRoofFillers } from '../blueprint/conditional.ts';
 import { COLLAPSE, computeStability } from '../blueprint/stability.ts';
 import { caveView } from '../blueprint/terrain.ts';
+import { BALLOON_LIFT, BALLOON_RADIUS, balloonClash, describeBalloonClash } from '../blueprint/airship.ts';
 import { DIRECTED_OBJECTS, EDGE_OBJECTS, blockedSails, boatBow, boatGrid, coveredHullSides, isBoatObject, sailWarning } from '../blueprint/boat.ts';
 import type { Placement } from '../blueprint/editor.ts';
 import RadialMenu, { radialOuter } from './RadialMenu';
@@ -74,6 +75,7 @@ interface Viewer3DProps {
   showSprinklers?: boolean;
   showCupboard?: boolean;
   water?: boolean;
+  sky?: boolean;
 }
 
 interface Hit {
@@ -241,6 +243,8 @@ const BOAT_DEPLOY_HINT: Partial<Record<DeployableKind, string>> = {
   'anchor': 'Якорь — на корпус или пол со свободным внешним ребром',
   'plank': 'Доска — на корпус или пол со свободным внешним ребром',
   'small-ramp': 'Трап — на корпус или пол со свободным внешним ребром',
+  'airship-balloon': 'Шар — на верхний потолок дирижабля, купол не должен задевать блоки и другие шары',
+  'airship-engine': 'Двигатель — на потолок или пол дирижабля, не больше 5 и не в тесноте',
 };
 const COLLIDER_MAT = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
 const XRAY_MAT = new THREE.MeshBasicMaterial({ color: 0x4cff6a, transparent: true, opacity: 0.35, depthTest: false, depthWrite: false });
@@ -378,7 +382,7 @@ function toLocal(el: ResolvedElement, p: THREE.Vector3): [number, number, number
   return [dx * Math.cos(a) - dz * Math.sin(a), dy, dx * Math.sin(a) + dz * Math.cos(a)];
 }
 
-const Viewer3D: React.FC<Viewer3DProps> = ({ resolved, mode, raid, raidPlay, frameKey, editor, showSockets = false, fov = 75, showPrivilege = false, showSprinklers = true, showCupboard = true, water = false }) => {
+const Viewer3D: React.FC<Viewer3DProps> = ({ resolved, mode, raid, raidPlay, frameKey, editor, showSockets = false, fov = 75, showPrivilege = false, showSprinklers = true, showCupboard = true, water = false, sky = false }) => {
   const hostRef = useRef<HTMLDivElement>(null);
   const refs = useRef<SceneRefs | null>(null);
   const framedKey = useRef<string | null>(null);
@@ -591,7 +595,7 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ resolved, mode, raid, raidPlay, fra
         const host = res.elements.find(e => e.id === p.attach.to);
         if (host) el = { id: '__ghost__', kind: p.kind, grade: 'twig', ...socketPose(host, p.kind, p.attach) };
       }
-      if (el && KINDS[el.kind].isFoundation) blockReason = terrainBlock(el.kind, el, p.type === 'free' ? FREE_TERRAIN_DEPTH : SNAP_TERRAIN_DEPTH);
+      if (el && KINDS[el.kind].isFoundation && !KINDS[el.kind].airship) blockReason = terrainBlock(el.kind, el, p.type === 'free' ? FREE_TERRAIN_DEPTH : SNAP_TERRAIN_DEPTH);
       const tcs = el && !blockReason ? connectsCupboards(res, el) : null;
       if (tcs) blockReason = `Нельзя соединить два здания со шкафами (${tcs.join(', ')})`;
       return blockReason;
@@ -995,15 +999,17 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ resolved, mode, raid, raidPlay, fra
       if (!dp) {
         none();
         if (isBoatObject(ed.deployKind)) {
+          const balloon = ed.deployKind === 'airship-balloon';
           const bad: ResolvedDeployable = {
             id: '__ghost__', kind: ed.deployKind, parent: hit.id, hinge: 'left', opens: 'outward', open: false,
-            position: [hit.point.x, hit.point.y, hit.point.z], rotation: boatBow(res) + turn, level: 0,
+            position: balloon ? [hostEl.position[0], hostEl.position[1], hostEl.position[2]] : [hit.point.x, hit.point.y, hit.point.z], rotation: balloon ? 0 : boatBow(res) + turn, level: 0,
           };
           showGhost(`deploy-bad|${ed.deployKind}`, null, () => ghostify(buildDeployable(bad), BLOCKED_MAT));
           state.pending = null;
           const g = ghost.children[0];
           if (g) { g.position.set(...bad.position); g.rotation.y = (-bad.rotation * Math.PI) / 180; }
-          label.textContent = BOAT_DEPLOY_HINT[ed.deployKind] ?? 'Сюда нельзя: только на фундамент, корпус или пол и не вплотную к другому объекту';
+          const clash = balloon && KINDS[hostEl.kind].boat && KINDS[hostEl.kind].category === 'cell' ? balloonClash(res, hostEl.id) : null;
+          label.textContent = clash ? `Шар сюда нельзя: ${describeBalloonClash(clash)}` : BOAT_DEPLOY_HINT[ed.deployKind] ?? 'Сюда нельзя: только на фундамент, корпус или пол и не вплотную к другому объекту';
           label.className = 'viewer3d__label viewer3d__label--bad';
         }
         return;
@@ -1043,6 +1049,9 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ resolved, mode, raid, raidPlay, fra
         label.textContent = d.kind === 'steering-wheel'
           ? `Нос корабля — по синей стрелке · ${off}° к сетке корпуса · R — повернуть на 45°`
           : `Тяга по синей стрелке · ${off === 0 ? 'точно по курсу' : `${off > 180 ? 360 - off : off}° от курса`} · R — повернуть на 45°`;
+      } else if (d.kind === 'airship-balloon') {
+        label.textContent = `Шар: +${BALLOON_LIFT} кг подъёмной силы · купол ${BALLOON_RADIUS * 2} м в ширину`;
+        label.className = 'viewer3d__label';
       } else if (isBoatObject(d.kind) && !EDGE_OBJECTS.includes(d.kind)) {
         label.textContent = snap ? 'Прижат к краю · R — повернуть на 90°' : 'R — повернуть на 45° · Shift — прижать к краю';
         label.className = 'viewer3d__label';
@@ -1304,13 +1313,13 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ resolved, mode, raid, raidPlay, fra
   useEffect(() => {
     const s = refs.current;
     if (!s) return;
-    s.scene.getObjectByName('ground')!.visible = !water;
+    s.scene.getObjectByName('ground')!.visible = !water && !sky;
     s.scene.getObjectByName('grid')!.visible = !water;
     s.scene.getObjectByName('water')!.visible = water;
-    const sky = water ? 0x1b2630 : 0x161412;
-    (s.scene.background as THREE.Color).set(sky);
-    s.scene.fog?.color.set(sky);
-  }, [water]);
+    const bg = sky ? 0x24384d : water ? 0x1b2630 : 0x161412;
+    (s.scene.background as THREE.Color).set(bg);
+    s.scene.fog?.color.set(bg);
+  }, [water, sky]);
 
   const [modelsVersion, setModelsVersion] = useState(0);
   useEffect(() => onModelLoaded(() => setModelsVersion(v => v + 1)), []);

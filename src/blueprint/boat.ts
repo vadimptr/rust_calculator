@@ -19,7 +19,7 @@ export type BoatResKey = 'wood' | 'stone' | 'lgf' | 'metal' | 'hqm' | 'scrap' | 
   | 'propane' | 'sheetmetal' | 'spring' | 'computer' | 'camera';
 export type BoatRes = Record<BoatResKey, number>;
 export const BOAT_RES_KEYS: BoatResKey[] = ['wood', 'stone', 'lgf', 'metal', 'hqm', 'scrap', 'cloth', 'tarp', 'gears', 'rope', 'techparts', 'sewingkit', 'bpbasic', 'bpadvanced', 'propane', 'sheetmetal', 'spring', 'computer', 'camera'];
-const zero = (): BoatRes => Object.fromEntries(BOAT_RES_KEYS.map(k => [k, 0])) as BoatRes;
+export const zero = (): BoatRes => Object.fromEntries(BOAT_RES_KEYS.map(k => [k, 0])) as BoatRes;
 
 export interface DeckObject {
   label: string;
@@ -106,6 +106,8 @@ export const DECK: Partial<Record<DeployableKind, DeckObject>> = {
   'sam-site': { label: 'ПВО (SAM)', short: 'ПВО', icon: 'samsite', cost: { hqm: 50 }, box: { x: [-1.15, 0.96], z: 0.96, h: 3.27 }, area: [0.84, 0.77] },
   'tesla-coil': { label: 'Катушка Теслы', short: 'Тесла', icon: 'electric.teslacoil', cost: { hqm: 3, techparts: 1 }, box: { x: [-0.2, 0.2], z: 0.2, h: 0.6 }, area: [0.16, 0.16] },
   'igniter': { label: 'Воспламенитель', short: 'Воспламен.', icon: 'electric.igniter', cost: { metal: 75 }, box: { x: [-0.16, 0.16], z: 0.17, h: 0.18 }, area: [0.13, 0.14] },
+  'airship-balloon': { label: 'Воздушный шар', short: 'Шар', icon: 'hab', cost: {}, box: { x: [-7.18, 7.18], z: 7.18, h: 17.8, y: 1 }, area: [1.5, 1.5] },
+  'airship-engine': { label: 'Двигатель с пропеллером', short: 'Пропеллер', icon: 'smallengine', cost: { hqm: 5, gears: 2, lgf: 50 }, box: { x: [-0.95, 0.69], z: 0.9, h: 1.8 }, area: [0.67, 0.41] },
   'electric-furnace': { label: 'Электропечь', short: 'Эл. печь', icon: 'electric.furnace', cost: { hqm: 5, metal: 200 }, box: { x: [-0.38, 0.37], z: 0.37, h: 1.2 }, area: [0.3, 0.3] },
 };
 
@@ -127,7 +129,9 @@ export const DECK_GROUPS: { group: string; kinds: DeployableKind[] }[] = [
 
 export const BOAT_DEPLOY_PLAN: { group: string; kinds: DeployableKind[] }[] = [DECK_GROUPS[0]];
 
-export const BOAT_ONLY: DeployableKind[] = DECK_GROUPS[0].kinds;
+export const AIRSHIP_ONLY: DeployableKind[] = ['airship-balloon', 'airship-engine'];
+
+export const BOAT_ONLY: DeployableKind[] = [...DECK_GROUPS[0].kinds, ...AIRSHIP_ONLY];
 
 export const FURNITURE_GROUPS = DECK_GROUPS.filter(g => g.kinds.every(k => k in DECK) && g !== DECK_GROUPS[0]);
 
@@ -151,7 +155,7 @@ export function isBoatObject(kind: DeployableKind): boolean {
 
 export const EDGE_OBJECTS: DeployableKind[] = ['anchor', 'plank', 'small-ramp'];
 
-export const DIRECTED_OBJECTS: DeployableKind[] = ['sail', 'small-engine', 'steering-wheel'];
+export const DIRECTED_OBJECTS: DeployableKind[] = ['sail', 'small-engine', 'steering-wheel', 'airship-engine'];
 
 const PLACE_HALF_MAX = 1.3;
 
@@ -165,7 +169,7 @@ export function objectArea(kind: DeployableKind): [number, number] {
   return DECK[kind]!.area;
 }
 
-export const OBJECT_LIMIT: Partial<Record<DeployableKind, number>> = { 'small-engine': 5, 'sail': 10, 'steering-wheel': 1 };
+export const OBJECT_LIMIT: Partial<Record<DeployableKind, number>> = { 'small-engine': 5, 'sail': 10, 'steering-wheel': 1, 'airship-engine': 5 };
 
 export function boatBow(resolved: Resolved): number {
   const wheel = resolved.deployables.find(d => d.kind === 'steering-wheel');
@@ -197,6 +201,8 @@ export const BOAT_BLOCKS: Partial<Record<ElementKind, BlockInfo>> = {
   'boat-low-wall-barrier': { mass: 50, health: 25, costMultiplier: 0.5 },
   'boat-low-wall-cannon': { mass: 50, health: 25, costMultiplier: 0.5 },
   'boat-stairs': { mass: 50, health: 50, costMultiplier: 1 },
+  'airship-floor': { mass: 100, health: 50, costMultiplier: 0.5 },
+  'airship-floor-triangle': { mass: 50, health: 25, costMultiplier: 0.25 },
 };
 
 const BLOCK_BASE: Partial<BoatRes> = { wood: 300, lgf: 15 };
@@ -244,7 +250,7 @@ type V2 = [number, number];
 const DEG = Math.PI / 180;
 const dir = (a: number): V2 => [Math.cos(a * DEG), Math.sin(a * DEG)];
 
-function outline(e: ResolvedElement): V2[] {
+export function outline(e: ResolvedElement): V2[] {
   const a = e.rotation * DEG;
   return cellVertices(KINDS[e.kind].shape ?? 'square').map(([x, z]) => [e.position[0] + x * Math.cos(a) - z * Math.sin(a), e.position[2] + x * Math.sin(a) + z * Math.cos(a)]);
 }
@@ -342,7 +348,7 @@ export interface BoatStats {
   blocked: Map<string, SailBlock>;
 }
 
-interface Body {
+export interface Body {
   hulls: ResolvedElement[];
   forward: number;
   mass: number;
@@ -370,13 +376,13 @@ export function yawInertia(blocks: ResolvedElement[], center: V2, mass: number):
   return m > 0 ? sum * mass / m : 0;
 }
 
-function run(objects: ResolvedDeployable[], thrust: (d: ResolvedDeployable) => number, body: Body): Run | null {
+export function run(objects: ResolvedDeployable[], thrust: (d: ResolvedDeployable) => number, body: Body): Run | null {
   const { hulls, forward, mass, center, inertia } = body;
   let fx = 0, fz = 0, torque = 0;
   for (const d of objects) {
     const f = thrust(d);
     if (!f) continue;
-    const engine = d.kind === 'small-engine';
+    const engine = d.kind === 'small-engine' || d.kind === 'airship-engine';
     const [x, z] = dir(engine ? forward : d.rotation);
     fx += f * x; fz += f * z;
     const lever = engine ? ENGINE_LEVER : SAIL_LEVER;

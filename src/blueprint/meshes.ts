@@ -9,6 +9,7 @@ import type { CornerPost, GableShape } from './conditional.ts';
 import type { DeployableKind, ElementKind, Grade, HatchKind, ResolvedDeployable, ResolvedElement } from './types.ts';
 import { gameModel, pieceManifest } from './models.ts';
 import { DECK, DIRECTED_OBJECTS, isBoatObject } from './boat.ts';
+import { BALLOON_GAP, BALLOON_MODEL_BOTTOM, envelopeProfile } from './airship.ts';
 
 /** Цвета по материалу: солома, дерево, камень серый, металл ржавый, МВК почти чёрный. */
 export const GRADE_COLORS: Record<Grade, number> = {
@@ -40,6 +41,7 @@ const DOOR_COLORS: Partial<Record<DeployableKind, number>> = {
   'armored-triangle-ladder-hatch': 0x3a3d42,
   'sail': 0xd8cfb8,
   'small-engine': 0x4a4f55,
+  'airship-engine': 0x4a4f55,
   'steering-wheel': 0x7a4a1e,
   'cannon': 0x3a3d42,
   'anchor': 0x5a4a3e,
@@ -88,6 +90,7 @@ const BLOCK_MODELS: Partial<Record<ElementKind, Placement>> = {
   'boat-hull-triangle': TRIANGLE, 'boat-floor-triangle': TRIANGLE, 'boat-floor-frame-triangle': TRIANGLE,
   'boat-wall': WALL, 'boat-doorway': WALL, 'boat-window': WALL, 'boat-low-wall': WALL, 'boat-low-wall-barrier': WALL, 'boat-low-wall-cannon': WALL,
   'boat-stairs': { yaw: 0 },
+  'airship-floor': SQUARE, 'airship-floor-triangle': TRIANGLE,
 };
 const OBJECT_YAW: Partial<Record<DeployableKind, number>> = {
   'tool-cupboard': 90 * DEG, 'drop-box': 90 * DEG,
@@ -131,17 +134,74 @@ function hullModel(el: ResolvedElement, covered: number[]): THREE.Group | null {
   return g;
 }
 
+const ROPE_MAT = new THREE.MeshStandardMaterial({ color: 0x6b5b45, roughness: 0.9 });
+const ENVELOPE_MAT = new THREE.MeshStandardMaterial({ color: 0xb8553a, roughness: 0.8, side: THREE.DoubleSide });
+
+function rope(a: THREE.Vector3, b: THREE.Vector3): THREE.Mesh {
+  const len = a.distanceTo(b);
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, len, 5), ROPE_MAT);
+  m.position.copy(a).add(b).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+  return m;
+}
+
+function buildBalloon(): THREE.Group {
+  const g = new THREE.Group();
+  const profile = envelopeProfile();
+  const throat = profile[0][1];
+  const proxy = new THREE.Mesh(new THREE.LatheGeometry(profile.map(([t, r]) => new THREE.Vector2(r, BALLOON_GAP + t)), 32), ENVELOPE_MAT);
+  g.add(proxy);
+  const model = gameModel('hot-air-balloon');
+  if (model) {
+    proxy.visible = false;
+    model.position.y = BALLOON_GAP - BALLOON_MODEL_BOTTOM;
+    g.add(model);
+  }
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2 + Math.PI / 4;
+    g.add(rope(new THREE.Vector3(0.9 * Math.cos(a), 0.05, 0.9 * Math.sin(a)), new THREE.Vector3(throat * Math.cos(a), BALLOON_GAP + 0.1, throat * Math.sin(a))));
+  }
+  return g;
+}
+
+const PROP_MAT = new THREE.MeshStandardMaterial({ color: 0x8b6a45, roughness: 0.7 });
+const HUB_MAT = new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.5, metalness: 0.4 });
+
+function propeller(): THREE.Group {
+  const g = new THREE.Group();
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 8), HUB_MAT);
+  shaft.rotation.z = Math.PI / 2;
+  shaft.position.x = -0.25;
+  const hub = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), HUB_MAT);
+  hub.position.x = -0.5;
+  g.add(shaft, hub);
+  for (let i = 0; i < 3; i++) {
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.8, 0.16), PROP_MAT);
+    blade.geometry.translate(0, 0.45, 0);
+    blade.rotation.x = (i * 2 * Math.PI) / 3;
+    blade.rotateY(0.35);
+    const holder = new THREE.Group();
+    holder.position.x = -0.5;
+    holder.add(blade);
+    g.add(holder);
+  }
+  g.position.set(-0.45, 0.95, 0);
+  return g;
+}
+
 function buildBoatObject(d: ResolvedDeployable, blocked: boolean): THREE.Group {
+  if (d.kind === 'airship-balloon') return buildBalloon();
   const g = new THREE.Group();
   const b = DECK[d.kind]!.box;
   const proxy = new THREE.Group();
   proxy.add(withEdges(box(b.x[1] - b.x[0], b.h, 2 * b.z, (b.x[0] + b.x[1]) / 2, (b.y ?? 0) + b.h / 2, 0), DOOR_COLORS[d.kind] ?? 0x8b6a45));
-  const model = gameModel(d.kind);
+  const model = gameModel(d.kind === 'airship-engine' ? 'small-engine' : d.kind);
   if (model) {
     hideProxy(proxy);
     g.add(placeModel(model, { yaw: BOAT_OBJECT_YAW[d.kind] ?? 90 * DEG }));
   }
   g.add(proxy);
+  if (d.kind === 'airship-engine') g.add(propeller());
   if (DIRECTED_OBJECTS.includes(d.kind)) g.add(directionArrow(d.kind === 'sail' ? 2.2 : 1.4, blocked));
   return g;
 }
@@ -651,6 +711,7 @@ function elementParts(el: ResolvedElement): THREE.BufferGeometry[] {
   switch (info.category) {
     case 'cell':
       // фундамент на высоте полустены или стены доходит до земли
+      if (info.airship) return [cellSlab(info.shape!, FLOOR_T)];
       if (info.isFoundation && info.boat) return [cellSlab(info.shape!, BOAT_HULL_D)];
       if (info.isFoundation) return [cellSlab(info.shape!, FOUNDATION_D + Math.max(0, el.position[1]))];
       if (info.isFrame) return [cellSlab(info.shape!, FLOOR_T, 0.72)];
@@ -792,10 +853,12 @@ export function buildElement(el: ResolvedElement, gable?: GableShape, hips?: (1 
   const parts: THREE.Object3D[] = geos.map(part => gradeMesh(part, el.grade, topFace));
   const manifest = pieceManifest();
   if (KINDS[el.kind].boat) {
-    const model = KINDS[el.kind].isFoundation ? hullModel(el, covered) : gameModel(el.kind);
+    const info = KINDS[el.kind];
+    const hull = info.isFoundation && !info.airship;
+    const model = info.airship ? gameModel(info.shape === 'triangle' ? 'boat-floor-triangle' : 'boat-floor') : hull ? hullModel(el, covered) : gameModel(el.kind);
     if (model) {
       for (const p of parts) hideProxy(p);
-      parts.push(KINDS[el.kind].isFoundation ? model : placeModel(model, BLOCK_MODELS[el.kind]!));
+      parts.push(hull ? model : placeModel(model, BLOCK_MODELS[el.kind]!));
     }
   } else if (manifest && el.inverted) {
     for (const p of parts) hideProxy(p);

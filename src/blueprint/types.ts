@@ -37,7 +37,9 @@ export type ElementKind =
   | 'boat-low-wall'
   | 'boat-low-wall-barrier'
   | 'boat-low-wall-cannon'
-  | 'boat-stairs';
+  | 'boat-stairs'
+  | 'airship-floor'
+  | 'airship-floor-triangle';
 
 export type DeployableKind =
   | 'tool-cupboard'
@@ -59,6 +61,8 @@ export type DeployableKind =
 export type HatchKind = 'ladder-hatch' | 'triangle-ladder-hatch' | 'armored-ladder-hatch' | 'armored-triangle-ladder-hatch';
 
 export type BoatObjectKind = 'sail' | 'small-engine' | 'steering-wheel' | 'cannon' | 'anchor' | 'plank' | 'small-ramp'
+  | 'airship-balloon'
+  | 'airship-engine'
   | 'small-planter'
   | 'large-planter'
   | 'triangle-planter'

@@ -6,6 +6,7 @@ import { ApiError, createScheme, emptyScheme, getScheme, listSchemes, saveScheme
 import type { SceneKind, SchemeSummary } from '../blueprint/schemesApi.ts';
 import { BOAT_BLOCKS, BOAT_DEPLOY_PLAN, BOAT_PLAN, BOAT_RES_KEYS, DECAY_HOURS, DECAY_START_HOURS, DECK, DECK_GROUPS, DRAG_MAX, DRAG_MAX_WIDTH, DRAG_MIN, DRAG_MIN_WIDTH, HOUSE_DEPLOY_GROUPS, objectCost, ENGINE_FUEL_PER_SEC, ENGINE_LEVER, ENGINE_THRUST, MAX_BLOCKS, MIN_MASS, SAIL_LEVER, SAIL_THRUST, SHALLOW_FACTOR, STATION_COST, VELOCITY_MAX, boatStats, describeBlock, isBoatScheme } from '../blueprint/boat.ts';
 import type { BoatResKey, Run, Yaw } from '../blueprint/boat.ts';
+import { AIRSHIP_DEPLOY_GROUPS, AIRSHIP_DEPLOY_PLAN, AIRSHIP_PLAN, AIR_MAX_ACCEL, AIR_VELOCITY_MAX, BALLOON_LIFT, airshipStats, describeBalloonClash, isAirshipScheme } from '../blueprint/airship.ts';
 import { record, redo, startHistory, undo } from '../blueprint/history.ts';
 import type { History } from '../blueprint/history.ts';
 import { loadBlueprint } from '../blueprint/validate.ts';
@@ -89,6 +90,8 @@ const KIND_LABELS: Record<string, string> = {
   'boat-low-wall-barrier': 'Низкая стена с ограждением',
   'boat-low-wall-cannon': 'Низкая стена с портом для пушки',
   'boat-stairs': 'Лестница',
+  'airship-floor': 'Потолок-основа',
+  'airship-floor-triangle': 'Треугольный потолок-основа',
   'sail': 'Парус',
   'small-engine': 'Лодочный мотор',
   'steering-wheel': 'Штурвал',
@@ -119,6 +122,7 @@ const SHORT_LABELS: Record<string, string> = {
   'ladder-hatch': 'Люк', 'triangle-ladder-hatch': 'Тр. люк', 'armored-ladder-hatch': 'МВК люк', 'armored-triangle-ladder-hatch': 'Тр. МВК люк',
   'boat-hull': 'Корпус', 'boat-hull-triangle': 'Тр. корпус', 'boat-floor': 'Пол', 'boat-floor-triangle': 'Тр. пол', 'boat-floor-frame': 'Рама пола', 'boat-floor-frame-triangle': 'Тр. рама',
   'boat-wall': 'Стена', 'boat-doorway': 'Проём', 'boat-window': 'Окно', 'boat-low-wall': 'Низкая', 'boat-low-wall-barrier': 'Ограждение', 'boat-low-wall-cannon': 'Порт', 'boat-stairs': 'Лестница',
+  'airship-floor': 'Основа', 'airship-floor-triangle': 'Тр. основа',
   'sail': 'Парус', 'small-engine': 'Мотор', 'steering-wheel': 'Штурвал', 'cannon': 'Пушка', 'anchor': 'Якорь', 'plank': 'Доска', 'small-ramp': 'Трап',
 };
 
@@ -130,6 +134,7 @@ const BUILD_ICONS: Record<ElementKind, string> = {
   'boat-hull': 'hull_square', 'boat-hull-triangle': 'hull.triangle', 'boat-floor': 'floor', 'boat-floor-triangle': 'floor.triangle', 'boat-floor-frame': 'floor.frame', 'boat-floor-frame-triangle': 'floor.triangle.frame',
   'boat-wall': 'wall', 'boat-doorway': 'wall.doorway', 'boat-window': 'wall.window', 'boat-low-wall': 'wall.low', 'boat-low-wall-barrier': 'wall.low.barrier', 'boat-low-wall-cannon': 'wall.low.cannon',
   'boat-stairs': 'foundation.steps',
+  'airship-floor': 'floor', 'airship-floor-triangle': 'floor.triangle',
 };
 
 const BUILD_DESCRIPTIONS: Record<ElementKind, string> = {
@@ -149,6 +154,7 @@ const BUILD_DESCRIPTIONS: Record<ElementKind, string> = {
   'boat-wall': 'Борт или переборка', 'boat-doorway': 'Проход в рубку', 'boat-window': 'Стена с окном',
   'boat-low-wall': 'Фальшборт в треть высоты', 'boat-low-wall-barrier': 'Фальшборт с ограждением', 'boat-low-wall-cannon': 'Фальшборт с портом для пушки',
   'boat-stairs': 'Прямая лестница на палубу выше',
+  'airship-floor': 'Основа дирижабля вместо фундамента: потолок, к нему крепятся стены', 'airship-floor-triangle': 'Основа дирижабля вместо фундамента, клином к носу',
 };
 
 const DEPLOY_ICONS: Partial<Record<DeployableKind, string>> = {
@@ -173,6 +179,8 @@ const DEPLOY_DESCRIPTIONS: Partial<Record<DeployableKind, string>> = {
   'anchor': 'На внешнее ребро палубы, висит за бортом',
   'plank': 'Сходни на внешнем ребре палубы',
   'small-ramp': 'Трап на внешнем ребре палубы',
+  'airship-balloon': `Подъёмная сила ${BALLOON_LIFT} кг · на верхний потолок, купол 14.4 м не задевает блоки и другие шары`,
+  'airship-engine': `Корабельный мотор с пропеллером: тяга ${ENGINE_THRUST} Н вперёд, назад вдвое меньше · ${ENGINE_FUEL_PER_SEC} топлива в секунду · R — повернуть на 45°`,
 };
 
 const blockDesc = (k: ElementKind) => {
@@ -195,6 +203,14 @@ const RADIAL_BOAT: Record<EditorTool, RadialItem[]> = {
   build: BOAT_PLAN.flatMap(g => g.kinds).map(k => ({ id: k, label: KIND_LABELS[k], short: SHORT_LABELS[k], img: `/icons/build/${BUILD_ICONS[k]}.webp`, desc: blockDesc(k), mono: true })),
   deploy: BOAT_DEPLOY_PLAN.flatMap(g => g.kinds).map(k => ({ id: k, label: KIND_LABELS[k], short: SHORT_LABELS[k], img: `/icons/items/${DEPLOY_ICONS[k]}.webp`, desc: DEPLOY_DESCRIPTIONS[k] })),
   hammer: [{ id: 'rotate', label: 'Повернуть', img: '/icons/grade/rotate.webp', mono: true }, { id: 'remove', label: 'Снести' }],
+  view: [],
+  wire: [],
+};
+
+const RADIAL_AIRSHIP: Record<EditorTool, RadialItem[]> = {
+  build: AIRSHIP_PLAN.flatMap(g => g.kinds).map(k => ({ id: k, label: KIND_LABELS[k], short: SHORT_LABELS[k], img: `/icons/build/${BUILD_ICONS[k]}.webp`, desc: blockDesc(k), mono: true })),
+  deploy: AIRSHIP_DEPLOY_PLAN.flatMap(g => g.kinds).map(k => ({ id: k, label: KIND_LABELS[k], short: SHORT_LABELS[k], img: `/icons/items/${DEPLOY_ICONS[k]}.webp`, desc: DEPLOY_DESCRIPTIONS[k] })),
+  hammer: RADIAL_BOAT.hammer,
   view: [],
   wire: [],
 };
@@ -336,6 +352,7 @@ const BlueprintSection: React.FC = () => {
   const [showSprinklers, setShowSprinklers] = usePref('bp.sprinklerZones', true, v => typeof v === 'boolean');
   const [showCupboard, setShowCupboard] = usePref('bp.cupboardGlow', true, v => typeof v === 'boolean');
   const [deckGroup, setDeckGroup] = usePref('bp.deckGroup', DECK_GROUPS[0].group, v => DECK_GROUPS.some(g => g.group === v));
+  const [airGroup, setAirGroup] = usePref('bp.airGroup', AIRSHIP_DEPLOY_GROUPS[0].group, v => AIRSHIP_DEPLOY_GROUPS.some(g => g.group === v));
   const [houseGroup, setHouseGroup] = usePref('bp.houseGroup', HOUSE_DEPLOY_GROUPS[0].group, v => HOUSE_DEPLOY_GROUPS.some(g => g.group === v));
   const [fov, setFov] = useState(savedFov);
   const changeFov = (v: number) => {
@@ -397,7 +414,7 @@ const BlueprintSection: React.FC = () => {
 
   const create = async () => {
     if (!creating) return;
-    const name = creating.name.trim() || (creating.scene === 'boat' ? 'Новый корабль' : 'Новая постройка');
+    const name = creating.name.trim() || (creating.scene === 'boat' ? 'Новый корабль' : creating.scene === 'airship' ? 'Новый дирижабль' : 'Новая постройка');
     setBusy(true);
     try {
       const sc = await createScheme(name, emptyScheme(name, creating.scene));
@@ -477,10 +494,11 @@ const BlueprintSection: React.FC = () => {
 
   const { blueprint, resolved, issues } = result;
   const isBoat = isBoatScheme(blueprint ?? doc);
+  const isAirship = isAirshipScheme(blueprint ?? doc);
   useEffect(() => {
-    setBuildKind(isBoat ? 'boat-hull' : 'square-foundation');
-    setDeployKind(isBoat ? 'steering-wheel' : 'wooden-door');
-  }, [isBoat]);
+    setBuildKind(isAirship ? 'airship-floor' : isBoat ? 'boat-hull' : 'square-foundation');
+    setDeployKind(isAirship ? 'airship-balloon' : isBoat ? 'steering-wheel' : 'wooden-door');
+  }, [isBoat, isAirship]);
   const rock = blueprint?.terrain?.[0];
   const rockInfo = rock ? TERRAIN[rock.kind] : null;
   const rockOffset = rock ? Math.round((rock.position[1] - GROUND_Y) * 100) / 100 : 0;
@@ -508,7 +526,7 @@ const BlueprintSection: React.FC = () => {
   const editor = useMemo<EditorState | null>(() => {
     if (!blueprint) return null;
     return {
-      tool, kind: buildKind, deployKind, blueprint, radial: isBoat ? RADIAL_BOAT : RADIAL,
+      tool, kind: buildKind, deployKind, blueprint, radial: isAirship ? RADIAL_AIRSHIP : isBoat ? RADIAL_BOAT : RADIAL,
       // новые блоки — из веток, как в игре; грейд меняется киянкой
       onPlace: (kind: ElementKind, attach: Attach) => applyDoc(addElement(blueprint, kind, attach, isBoat ? 'wood' : 'twig')),
       onPlaceFree: (kind: ElementKind, t: Transform) => applyDoc(addElementAt(blueprint, kind, t, isBoat ? 'wood' : 'twig')),
@@ -526,7 +544,7 @@ const BlueprintSection: React.FC = () => {
         }
       },
     };
-  }, [blueprint, tool, buildKind, deployKind, applyDoc, isBoat]);
+  }, [blueprint, tool, buildKind, deployKind, applyDoc, isBoat, isAirship]);
 
   // Рейд считается в веб-воркере и только когда включён показ: интерфейс не замирает
   const [raid, setRaid] = useState<{ sim: RaidSimulation; targetPos: [number, number, number]; value: number } | null>(null);
@@ -583,7 +601,8 @@ const BlueprintSection: React.FC = () => {
     }
     return Object.keys(sum).length ? sum : null;
   }, [resolved, isBoat]);
-  const boat = useMemo(() => (isBoat && resolved ? boatStats(resolved) : null), [resolved, isBoat]);
+  const boat = useMemo(() => (isBoat && !isAirship && resolved ? boatStats(resolved) : null), [resolved, isBoat, isAirship]);
+  const air = useMemo(() => (isAirship && resolved ? airshipStats(resolved) : null), [resolved, isAirship]);
 
   const counts = useMemo(() => {
     if (!resolved) return [];
@@ -616,9 +635,9 @@ const BlueprintSection: React.FC = () => {
               <form className="bp__new" onSubmit={e => { e.preventDefault(); if (confirmLeave()) create(); }}>
                 <input className="bp__name" value={creating.name} onChange={e => setCreating({ ...creating, name: e.target.value })} maxLength={120} autoFocus aria-label="Название новой схемы" />
                 <div className="bp__new-kind" role="radiogroup" aria-label="Сцена">
-                  {([['empty', 'Пустое пространство', 'Новая постройка'], ['rock', 'Скала God Rock', 'Новая постройка'], ['boat', 'Корабль на воде', 'Новый корабль']] as [SceneKind, string, string][]).map(([id, label, def]) => (
+                  {([['empty', 'Пустое пространство', 'Новая постройка'], ['rock', 'Скала God Rock', 'Новая постройка'], ['boat', 'Корабль на воде', 'Новый корабль'], ['airship', 'Дирижабль в небе', 'Новый дирижабль']] as [SceneKind, string, string][]).map(([id, label, def]) => (
                     <label key={id}>
-                      <input type="radio" checked={creating.scene === id} onChange={() => setCreating(c => c && { scene: id, name: c.name === 'Новая постройка' || c.name === 'Новый корабль' ? def : c.name })} /> {label}
+                      <input type="radio" checked={creating.scene === id} onChange={() => setCreating(c => c && { scene: id, name: c.name === 'Новая постройка' || c.name === 'Новый корабль' || c.name === 'Новый дирижабль' ? def : c.name })} /> {label}
                     </label>
                   ))}
                 </div>
@@ -823,6 +842,47 @@ const BlueprintSection: React.FC = () => {
               </section>
             )}
 
+            {air && (
+              <section className="cost boat">
+                <div className="bp__section-title">Дирижабль</div>
+                <table className="bp__counts">
+                  <tbody>
+                    <tr><td className="bp__counts-label">Вес блоков</td><td className="bp__counts-n" data-tip="Сумма масс блоков как у корабля: потолок и стена 100 кг, треугольные и низкие — 50 кг; объекты вес не добавляют" data-tip-pos="left">{formatNum(air.weight)} кг</td></tr>
+                    <tr><td className="bp__counts-label">Подъёмная сила</td><td className="bp__counts-n" data-tip={`Шаров ${air.balloons} × ${formatNum(BALLOON_LIFT)} кг. В игре дирижаблей нет: сила шара — допущение редактора, в клиенте игры её нет`} data-tip-pos="left">{formatNum(air.lift)} кг</td></tr>
+                    <tr><td className="bp__counts-label">Запас</td><td className={`bp__counts-n${air.spare < 0 ? ' boat__check--bad' : ''}`} data-tip={air.spare >= 0 ? 'Столько ещё блоков по весу можно добавить, и дирижабль взлетит' : 'Не хватает подъёмной силы: добавь шаров или убери блоки'} data-tip-pos="left">{air.spare >= 0 ? '+' : ''}{formatNum(air.spare)} кг</td></tr>
+                    <tr><td className="bp__counts-label">Прочность</td><td className="bp__counts-n">{formatNum(air.health)} HP</td></tr>
+                    <tr><td className="bp__counts-label">Сопротивление воздуху</td><td className="bp__counts-n" data-tip={`Лобовая ширина ${air.width.toFixed(1)} м вместе с куполами шаров, нос по штурвалу. Диапазон ${DRAG_MIN}–${DRAG_MAX}`} data-tip-pos="left">{air.drag.toFixed(2)} · {air.width.toFixed(1)} м</td></tr>
+                    <tr><td className="bp__counts-label">Блоков</td><td className="bp__counts-n">{air.blocks} из {MAX_BLOCKS}</td></tr>
+                  </tbody>
+                </table>
+                <div className="bp__section-title">Скорость хода</div>
+                <table className="bp__counts">
+                  <tbody>
+                    <RunRow title={`Вперёд, пропеллеров ×${air.engines}`} run={air.ahead} mass={Math.max(air.weight, 1)} />
+                    <RunRow title="Назад" run={air.reverse} mass={Math.max(air.weight, 1)} />
+                    {air.ahead && <tr><td className="bp__counts-label">Увод на полном ходу</td><td className="bp__counts-n" data-tip={`Пропеллеры не на оси разворачивают дирижабль вокруг центра габарита, плечо как у мотора корабля — ${ENGINE_LEVER * 100}% расстояния`} data-tip-pos="left">{air.ahead.yaw ? yawText(air.ahead.yaw) : 'идёт прямо'}</td></tr>}
+                  </tbody>
+                </table>
+                {air.fuelPerMinute > 0 && <p className="cost__note">Двигатели жгут {formatNum(air.fuelPerMinute)} топлива в минуту, {formatNum(air.fuelPerMinute * 60)} в час.</p>}
+                <p className="cost__note">Скорость: min(тяга / вес, {AIR_MAX_ACCEL} м/с²) / сопротивление, не выше {AIR_VELOCITY_MAX} м/с. Купола шаров широкие и сильно тормозят. Пропеллер толкает по синей стрелке, задний ход — вдвое слабее.</p>
+                <ul className="boat__checks">
+                  {air.checks.map(c => <li key={c.text} className={c.ok ? 'boat__check--ok' : 'boat__check--bad'}>{c.ok ? '✓' : '✗'} {c.text}</li>)}
+                </ul>
+                {air.clashes.size > 0 && (
+                  <ul className="boat__checks">
+                    {[...air.clashes].map(([id, c]) => <li key={id} className="boat__check--bad">Шар «{id}»: {describeBalloonClash(c)}</li>)}
+                  </ul>
+                )}
+                <div className="bp__section-title">Стоимость постройки</div>
+                <div className="cost__row">
+                  {BOAT_RES_KEYS.filter(k => air.build[k] > 0).map(k => (
+                    <span key={k} className="cost__res" title={BOAT_RES_LABELS[k]}><img src={BOAT_RES_ICONS[k]} alt="" />{formatNum(air.build[k])}</span>
+                  ))}
+                </div>
+                <p className="cost__note">Блоки — по ценам корабельных, двигатель — как лодочный мотор. Шары в стоимость не входят: у воздушного шара в игре нет рецепта крафта.</p>
+              </section>
+            )}
+
             {cost && (
               <section className="cost">
                 <div className="bp__section-title">Стоимость постройки</div>
@@ -856,7 +916,7 @@ const BlueprintSection: React.FC = () => {
 
         <div className="bp__center">
           <div className="bp__viewer">
-            <Viewer3D water={isBoat} resolved={resolved} mode={cameraMode} raid={raidView} raidPlay={raidActive ? raidPlay : 0} frameKey={current?.id ?? 'local'} editor={editor} showSockets={showSockets} fov={fov} showPrivilege={showPrivilege && hasCupboard} showSprinklers={showSprinklers} showCupboard={showCupboard} />
+            <Viewer3D water={isBoat && !isAirship} sky={isAirship} resolved={resolved} mode={cameraMode} raid={raidView} raidPlay={raidActive ? raidPlay : 0} frameKey={current?.id ?? 'local'} editor={editor} showSockets={showSockets} fov={fov} showPrivilege={showPrivilege && hasCupboard} showSprinklers={showSprinklers} showCupboard={showCupboard} />
             <div className="bp__camera">
               <ViewSettings
                 camera={cameraMode}
@@ -873,9 +933,9 @@ const BlueprintSection: React.FC = () => {
               />
             </div>
             {tool === 'deploy' && (() => {
-              const groups = isBoat ? DECK_GROUPS : HOUSE_DEPLOY_GROUPS;
-              const active = isBoat ? deckGroup : houseGroup;
-              const choose = isBoat ? setDeckGroup : setHouseGroup;
+              const groups = isAirship ? AIRSHIP_DEPLOY_GROUPS : isBoat ? DECK_GROUPS : HOUSE_DEPLOY_GROUPS;
+              const active = isAirship ? airGroup : isBoat ? deckGroup : houseGroup;
+              const choose = isAirship ? setAirGroup : isBoat ? setDeckGroup : setHouseGroup;
               return (
                 <div className="deck-palette" role="group" aria-label={isBoat ? 'Объекты на палубу' : 'Объекты'}>
                   <div className="deck-palette__tabs">

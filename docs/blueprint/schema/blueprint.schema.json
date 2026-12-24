@@ -113,7 +113,9 @@
         "boat-low-wall",
         "boat-low-wall-barrier",
         "boat-low-wall-cannon",
-        "boat-stairs"
+        "boat-stairs",
+        "airship-floor",
+        "airship-floor-triangle"
       ]
     },
     "DeployableKind": {
@@ -143,6 +145,8 @@
         "anchor",
         "plank",
         "small-ramp",
+        "airship-balloon",
+        "airship-engine",
         "workbench1",
         "workbench2",
         "workbench3",
@@ -613,6 +617,8 @@
                   "anchor",
                   "plank",
                   "small-ramp",
+                  "airship-balloon",
+                  "airship-engine",
                   "workbench1",
                   "workbench2",
                   "workbench3",
@@ -802,6 +808,8 @@
                     "anchor",
                     "plank",
                     "small-ramp",
+                    "airship-balloon",
+                    "airship-engine",
                     "workbench1",
                     "workbench2",
                     "workbench3",

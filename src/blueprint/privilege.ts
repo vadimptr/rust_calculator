@@ -47,6 +47,8 @@ export const BLOCK_BOUNDS: Record<ElementKind, PrefabBounds> = {
   'boat-low-wall-barrier': { center: [0, 0.5, 0], extents: [0.1, 0.5, 1.5] },
   'boat-low-wall-cannon': { center: [0, 0.5, 0], extents: [0.1, 0.5, 1.5] },
   'boat-stairs': STAIRS,
+  'airship-floor': { center: [0, 0, 0], extents: [1.5, 0.1, 1.5] },
+  'airship-floor-triangle': { center: [0, 0, 1.3], extents: [1.5, 0.1, 1.3] },
 };
 
 export const CUPBOARD_BOUNDS: PrefabBounds = { center: [0.0008, 0.9543, 0.0113], extents: [0.5717, 0.9558, 0.4443] };

@@ -32,6 +32,7 @@ export interface KindInfo {
   isFrame?: boolean;      // рамы пола: top не принимает объекты
   opening?: 'single' | 'frame' | 'window';
   boat?: boolean;
+  airship?: boolean;
 }
 
 export const KINDS: Record<ElementKind, KindInfo> = {
@@ -69,6 +70,8 @@ export const KINDS: Record<ElementKind, KindInfo> = {
   'boat-low-wall-barrier':     { category: 'wallType', height: LOW_WALL_H, boat: true },
   'boat-low-wall-cannon':      { category: 'wallType', height: LOW_WALL_H, boat: true },
   'boat-stairs':               { category: 'stairs', boat: true },
+  'airship-floor':             { category: 'cell', shape: 'square', isFoundation: true, boat: true, airship: true },
+  'airship-floor-triangle':    { category: 'cell', shape: 'triangle', isFoundation: true, boat: true, airship: true },
 };
 
 export function isLowWall(kind: ElementKind): boolean {

@@ -8,6 +8,7 @@ import { FLOOR_T, FOUNDATION_TOP, HATCHES, HATCH_INFO, KINDS, RAMP_HIGH_RISE, RO
 import { overlaps, resolveBlueprint, socketPose } from './geometry.ts';
 import { DECK, DIRECTED_OBJECTS, EDGE_OBJECTS, OBJECT_LIMIT, boatBow, boatGrid, isBoatObject, isBoatOnly, objectArea, objectHalf } from './boat.ts';
 import { groundTerrain } from './terrain.ts';
+import { balloonClash, blocksBalloon } from './airship.ts';
 import { unstable } from './stability.ts';
 import type { Attach, Blueprint, Deployable, DeployableKind, Element, ElementKind, Grade, Resolved, ResolvedElement, Socket, Transform, Wire } from './types.ts';
 
@@ -41,7 +42,7 @@ const ID_PREFIX: Record<ElementKind, string> = {
   'stairs-l-shape': 'st', 'u-shaped-stairs': 'us', 'spiral-stairs': 'ss', 'spiral-stairs-triangle': 'sst', 'roof': 'r', 'roof-triangle': 'tr',
   'boat-hull': 'h', 'boat-hull-triangle': 'th', 'boat-floor': 'bc', 'boat-floor-triangle': 'btc', 'boat-floor-frame': 'bff', 'boat-floor-frame-triangle': 'btff',
   'boat-wall': 'bw', 'boat-doorway': 'bdw', 'boat-window': 'bwf', 'boat-low-wall': 'blw', 'boat-low-wall-barrier': 'blb', 'boat-low-wall-cannon': 'blc',
-  'boat-stairs': 'bst',
+  'boat-stairs': 'bst', 'airship-floor': 'ac', 'airship-floor-triangle': 'atc',
 };
 
 const DEPLOY_PREFIX: Partial<Record<DeployableKind, string>> = {
@@ -141,6 +142,7 @@ export function candidatePlacements(_bp: Blueprint, resolved: Resolved, kind: El
         if (seen.has(key)) continue;
         seen.add(key);
         if (overlaps(kind, t, resolved)) continue;
+        if (resolved.deployables.length && blocksBalloon(resolved, { id: GHOST, kind, grade: 'twig', ...t })) continue;
         if (KINDS[kind].category === 'roof' && !t.inverted && !roofSupported(kind, t, resolved)) continue;
         out.push({ attach, transform: { position: t.position, rotation: t.rotation, level: t.level, ...(t.inverted ? { inverted: true } : {}) } });
       }
@@ -336,8 +338,13 @@ export function deployPlacement(bp: Blueprint, resolved: Resolved, kind: Deploya
     });
     if (clash) return null;
     deployable = { kind, attach: { to: hostId, socket: 'face' }, offset: [along, height], direction };
+  } else if (kind === 'airship-balloon') {
+    if (info.category !== 'cell' || !info.boat || taken.length) return null;
+    if (balloonClash(resolved, hostId)) return null;
+    deployable = { kind, attach: { to: hostId, socket: 'top' }, offset: [0, 0], rotation: 0 };
   } else if (isBoatObject(kind)) {
     if (info.category !== 'cell' || info.isFrame || (isBoatOnly(kind) && !info.boat)) return null;
+    if (taken.some(d => d.kind === 'airship-balloon')) return null;
     const hang = !!DECK[kind]!.hangs && local[1] < -FLOOR_T / 2;
     if ((mount === 'ceiling' || hang) && info.isFoundation) return null;
     if (kind === 'small-engine' && !info.isFoundation) return null;
