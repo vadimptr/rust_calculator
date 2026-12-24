@@ -28,6 +28,7 @@ import { DIRECTED_OBJECTS, EDGE_OBJECTS, blockedSails, boatBow, boatGrid, covere
 import type { Placement } from '../blueprint/editor.ts';
 import RadialMenu, { radialOuter } from './RadialMenu';
 import type { RadialMenuItem } from './RadialMenu';
+import { t } from '../i18n/index.ts';
 
 export type CameraMode = 'orbit' | 'fly';
 
@@ -187,64 +188,64 @@ const EYE_HEIGHT = 1.6;
 const WATER_Y = -1.5;
 const SLOT_PICK = 0.12;
 const SLOT_LABELS: Record<string, string> = {
-  'Block Passthrough': 'Блокировка',
-  'Branch Out': 'Ответвление',
-  'Close': 'Закрыть',
-  'Combined Power Out': 'Выход',
-  'Decrement Counter': 'Минус',
-  'Electric Output': 'Выход',
-  'Fluid Input': 'Вода',
-  'Fluid Output': 'Вода',
-  'Force Start': 'Пуск',
-  'Force Stop': 'Стоп',
-  'Fully Charged': 'Заряжен',
-  'Has Target': 'Есть цель',
-  'Increment Counter': 'Плюс',
-  'Input A': 'Вход A',
-  'Input B': 'Вход B',
-  'Invert Mode': 'Инверсия',
-  'Inverted Output': 'Инверсный выход',
-  'Low Ammo': 'Мало патронов',
-  'No Ammo': 'Нет патронов',
-  'Open': 'Открыть',
-  'Output': 'Выход',
-  'Passthrough': 'Транзит',
-  'Power In': 'Питание',
-  'Power Out': 'Выход',
-  'Power Out 1': 'Выход 1',
-  'Power Out 2': 'Выход 2',
-  'Power Out 3': 'Выход 3',
-  'Power Output': 'Выход',
-  'Pump Power': 'Питание насоса',
-  'Reset': 'Сброс',
-  'Reset Counter': 'Сброс',
-  'Root Power 1': 'Корень 1',
-  'Root Power 2': 'Корень 2',
-  'Set': 'Установить',
-  'Switch Off': 'Выключить',
-  'Switch On': 'Включить',
-  'Toggle': 'Переключить',
-  'Toggle On': 'Включить',
-  'Water In': 'Вода',
-  'Water In 1': 'Вода 1',
-  'Water In 2': 'Вода 2',
-  'Water In 3': 'Вода 3',
-  'Water Out': 'Вода',
-  'Water Out 1': 'Вода 1',
-  'Water Out 2': 'Вода 2',
-  'Water Out 3': 'Вода 3',
-  'Water Output': 'Вода',
+  'Block Passthrough': t('Блокировка'),
+  'Branch Out': t('Ответвление'),
+  'Close': t('Закрыть'),
+  'Combined Power Out': t('Выход'),
+  'Decrement Counter': t('Минус'),
+  'Electric Output': t('Выход'),
+  'Fluid Input': t('Вода'),
+  'Fluid Output': t('Вода'),
+  'Force Start': t('Пуск'),
+  'Force Stop': t('Стоп'),
+  'Fully Charged': t('Заряжен'),
+  'Has Target': t('Есть цель'),
+  'Increment Counter': t('Плюс'),
+  'Input A': t('Вход A'),
+  'Input B': t('Вход B'),
+  'Invert Mode': t('Инверсия'),
+  'Inverted Output': t('Инверсный выход'),
+  'Low Ammo': t('Мало патронов'),
+  'No Ammo': t('Нет патронов'),
+  'Open': t('Открыть'),
+  'Output': t('Выход'),
+  'Passthrough': t('Транзит'),
+  'Power In': t('Питание'),
+  'Power Out': t('Выход'),
+  'Power Out 1': t('Выход 1'),
+  'Power Out 2': t('Выход 2'),
+  'Power Out 3': t('Выход 3'),
+  'Power Output': t('Выход'),
+  'Pump Power': t('Питание насоса'),
+  'Reset': t('Сброс'),
+  'Reset Counter': t('Сброс'),
+  'Root Power 1': t('Корень 1'),
+  'Root Power 2': t('Корень 2'),
+  'Set': t('Установить'),
+  'Switch Off': t('Выключить'),
+  'Switch On': t('Включить'),
+  'Toggle': t('Переключить'),
+  'Toggle On': t('Включить'),
+  'Water In': t('Вода'),
+  'Water In 1': t('Вода 1'),
+  'Water In 2': t('Вода 2'),
+  'Water In 3': t('Вода 3'),
+  'Water Out': t('Вода'),
+  'Water Out 1': t('Вода 1'),
+  'Water Out 2': t('Вода 2'),
+  'Water Out 3': t('Вода 3'),
+  'Water Output': t('Вода'),
 };
 const BOAT_DEPLOY_HINT: Partial<Record<DeployableKind, string>> = {
-  'small-engine': 'Мотор — только на корпус, не больше 5 и не в тесноте',
-  'sail': 'Парус — на корпус или пол корабля, не больше 10 и не в тесноте',
-  'steering-wheel': 'Штурвал — на корпус или пол корабля, только один',
-  'cannon': 'Пушка — на корпус или пол корабля, не в тесноте',
-  'anchor': 'Якорь — на корпус или пол со свободным внешним ребром',
-  'plank': 'Доска — на корпус или пол со свободным внешним ребром',
-  'small-ramp': 'Трап — на корпус или пол со свободным внешним ребром',
-  'airship-balloon': 'Шар — на верхний потолок дирижабля, купол не должен задевать блоки и другие шары',
-  'airship-engine': 'Двигатель — на потолок или пол дирижабля, не больше 5 и не в тесноте',
+  'small-engine': t('Мотор — только на корпус, не больше 5 и не в тесноте'),
+  'sail': t('Парус — на корпус или пол корабля, не больше 10 и не в тесноте'),
+  'steering-wheel': t('Штурвал — на корпус или пол корабля, только один'),
+  'cannon': t('Пушка — на корпус или пол корабля, не в тесноте'),
+  'anchor': t('Якорь — на корпус или пол со свободным внешним ребром'),
+  'plank': t('Доска — на корпус или пол со свободным внешним ребром'),
+  'small-ramp': t('Трап — на корпус или пол со свободным внешним ребром'),
+  'airship-balloon': t('Шар — на верхний потолок дирижабля, купол не должен задевать блоки и другие шары'),
+  'airship-engine': t('Двигатель — на потолок или пол дирижабля, не больше 5 и не в тесноте'),
 };
 const COLLIDER_MAT = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
 const XRAY_MAT = new THREE.MeshBasicMaterial({ color: 0x4cff6a, transparent: true, opacity: 0.35, depthTest: false, depthWrite: false });
@@ -495,7 +496,7 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ resolved, mode, raid, raidPlay, fra
     privIcon.src = '/icons/ui/building-privilege.webp';
     privIcon.alt = '';
     const privText = document.createElement('span');
-    privText.textContent = 'Привилегия строительства';
+    privText.textContent = t('Привилегия строительства');
     privBadge.append(privIcon, privText);
     host.appendChild(privBadge);
 
@@ -562,13 +563,13 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ resolved, mode, raid, raidPlay, fra
       const d = rockDown(x, y + 0.2, z, y + 0.2 - GROUND_Y);
       return d === null ? { y: GROUND_Y, rock: false } : { y: y + 0.2 - d, rock: true };
     };
-    const terrainBlock = (kind: ElementKind, t: Transform, depth: number): string | null => {
-      const poly = footprint(kind, t);
-      const top = t.position[1];
-      if (!poly.every(([x, z]) => inTerrain(x, top - depth, z))) return `Не в земле: под углами фундамента нет земли или скалы ближе ${depth} м`;
-      const [cx, , cz] = t.position;
+    const terrainBlock = (kind: ElementKind, tf: Transform, depth: number): string | null => {
+      const poly = footprint(kind, tf);
+      const top = tf.position[1];
+      if (!poly.every(([x, z]) => inTerrain(x, top - depth, z))) return t('Не в земле: под углами фундамента нет земли или скалы ближе {depth} м', { depth });
+      const [cx, , cz] = tf.position;
       const probes: [number, number][] = [[cx, cz], ...poly, ...poly.map((p, i) => { const q = poly[(i + 1) % poly.length]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2] as [number, number]; })];
-      if (probes.every(([x, z]) => top + 0.1 < GROUND_Y + 1e-3 || insideRock(x, top + 0.1, z))) return 'Фундамент целиком в земле или в скале';
+      if (probes.every(([x, z]) => top + 0.1 < GROUND_Y + 1e-3 || insideRock(x, top + 0.1, z))) return t('Фундамент целиком в земле или в скале');
       return null;
     };
 
@@ -585,7 +586,7 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ resolved, mode, raid, raidPlay, fra
       if (p.type === 'deploy') {
         if (p.d.kind === 'tool-cupboard' && p.t) {
           const hit = cupboardBlocker(res, p.t);
-          if (hit) blockReason = `Шкаф в зоне привилегии шкафа «${hit.cupboard}»: ${hit.distance.toFixed(1)} м до его здания, нужно больше ${PRIVILEGE_RADIUS} м`;
+          if (hit) blockReason = t('Шкаф в зоне привилегии шкафа «{tc}»: {dist} м до его здания, нужно больше {radius} м', { tc: hit.cupboard, dist: hit.distance.toFixed(1), radius: PRIVILEGE_RADIUS });
         }
         return blockReason;
       }
@@ -597,7 +598,7 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ resolved, mode, raid, raidPlay, fra
       }
       if (el && KINDS[el.kind].isFoundation && !KINDS[el.kind].airship) blockReason = terrainBlock(el.kind, el, p.type === 'free' ? FREE_TERRAIN_DEPTH : SNAP_TERRAIN_DEPTH);
       const tcs = el && !blockReason ? connectsCupboards(res, el) : null;
-      if (tcs) blockReason = `Нельзя соединить два здания со шкафами (${tcs.join(', ')})`;
+      if (tcs) blockReason = t('Нельзя соединить два здания со шкафами ({tcs})', { tcs: tcs.join(', ') });
       return blockReason;
     };
 
@@ -729,10 +730,10 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ resolved, mode, raid, raidPlay, fra
       const key = `build|${ed.kind}|${attachKey}`;
       if (state.ghostKey !== key && withGhost && ed.blueprint) state.ghostStab = computeStability(withGhost).get(el.id) ?? 1;
       const st = state.ghostStab;
-      label.textContent = st < COLLAPSE ? `Обрушится: стабильность ${Math.round(st * 100)}%` : `Стабильность ${Math.round(st * 100)}%`;
+      label.textContent = st < COLLAPSE ? t('Обрушится: стабильность {pct}%', { pct: Math.round(st * 100) }) : t('Стабильность {pct}%', { pct: Math.round(st * 100) });
       if (st < COLLAPSE) label.className = 'viewer3d__label viewer3d__label--bad';
-      if (KINDS[ed.kind].category === 'ramp' && p.attach.socket === 'top') label.textContent += p.attach.rise ? ' · высокий съезд, R — низкий' : ' · низкий съезд, R — высокий';
-      else if (KINDS[ed.kind].isFoundation && group.length > 1) label.textContent += ` · высота ${p.transform.position[1]} м, R — сменить`;
+      if (KINDS[ed.kind].category === 'ramp' && p.attach.socket === 'top') label.textContent += p.attach.rise ? t(' · высокий съезд, R — низкий') : t(' · низкий съезд, R — высокий');
+      else if (KINDS[ed.kind].isFoundation && group.length > 1) label.textContent += t(' · высота {h} м, R — сменить', { h: p.transform.position[1] });
       drawSockets(showSocketsRef.current && res ? cands.map(c => boxOf(ed.kind, c, res)).filter((b): b is AimBox => !!b) : [], res ? boxOf(ed.kind, p, res) : null);
       showGhost(key, { type: 'element', kind: ed.kind, attach: p.attach }, () => ghostify(buildElement(el, gable, undefined, piecesWith(cur ?? EMPTY, el)), st < COLLAPSE ? FALL_MAT : GHOST_MAT));
       if (st < COLLAPSE) state.pending = null;
@@ -772,8 +773,10 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ resolved, mode, raid, raidPlay, fra
       const s = d && slotInfo(d.kind, r.dir, r.slot);
       const dev = slotSim?.devices.get(r.id);
       const amount = dev ? (r.dir === 'in' ? dev.inputs : dev.outputs)[r.slot] ?? 0 : 0;
-      const unit = r.type === 'power' ? 'ед.' : 'воды/с';
-      return `${SLOT_LABELS[s?.name ?? ''] ?? s?.name ?? ''} (${r.dir === 'in' ? 'вход' : 'выход'}${amount > 0 ? `, ${amount} ${unit}` : ''})`;
+      const unit = r.type === 'power' ? t('ед.') : t('воды/с');
+      const name = SLOT_LABELS[s?.name ?? ''] ?? s?.name ?? '';
+      const dir = r.dir === 'in' ? t('вход') : t('выход');
+      return amount > 0 ? t('{name} ({dir}, {amount} {unit})', { name, dir, amount, unit }) : t('{name} ({dir})', { name, dir });
     };
     const wireOf = (res: Resolved, r: SlotRef) => (res.wires ?? []).find(w => (r.dir === 'out' ? w.from : w.to).id === r.id && (r.dir === 'out' ? w.from : w.to).slot === r.slot)?.id ?? null;
     const drawSlots = (res: Resolved) => {
@@ -817,12 +820,12 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ resolved, mode, raid, raidPlay, fra
       if (!draft) {
         if (!slot) {
           state.wirePending = null;
-          label.textContent = 'Провод: выбери выход или вход объекта (жёлтые — электричество, синие — вода)';
+          label.textContent = t('Провод: выбери выход или вход объекта (жёлтые — электричество, синие — вода)');
           return;
         }
         const busy = wireOf(res, slot);
         state.wirePending = { type: 'slot', ref: slot, wire: busy };
-        label.textContent = busy ? `${slotName(slot)} · клик — отсоединить провод` : `${slotName(slot)} · клик — начать ${slot.type === 'power' ? 'провод' : 'шланг'}`;
+        label.textContent = busy ? t('{slot} · клик — отсоединить провод', { slot: slotName(slot) }) : slot.type === 'power' ? t('{slot} · клик — начать провод', { slot: slotName(slot) }) : t('{slot} · клик — начать шланг', { slot: slotName(slot) });
         return;
       }
       const target = slot && fits(draft.from, slot) && !wireOf(res, slot) ? slot : null;
@@ -832,22 +835,22 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ resolved, mode, raid, raidPlay, fra
       const length = pathLength(path);
       const tooLong = length > MAX_WIRE_LENGTH;
       ghost.add(buildWire(path, draft.from.type, tooLong ? 'bad' : 'ghost'));
-      const what = draft.from.type === 'power' ? 'Провод' : 'Шланг';
-      const tail = `${length.toFixed(1)} из ${MAX_WIRE_LENGTH} м · ПКМ или Esc — отменить, Backspace — убрать точку`;
+      const what = draft.from.type === 'power' ? t('Провод') : t('Шланг');
+      const tail = t('{len} из {max} м · ПКМ или Esc — отменить, Backspace — убрать точку', { len: length.toFixed(1), max: MAX_WIRE_LENGTH });
       if (tooLong) {
         state.wirePending = null;
-        label.textContent = `${what} длиннее ${MAX_WIRE_LENGTH} м · ${tail}`;
+        label.textContent = t('{what} длиннее {max} м · {tail}', { what, max: MAX_WIRE_LENGTH, tail });
         label.className = 'viewer3d__label viewer3d__label--bad';
       } else if (target) {
         state.wirePending = { type: 'slot', ref: target, wire: null };
-        label.textContent = `${slotName(target)} · клик — подключить · ${tail}`;
+        label.textContent = t('{slot} · клик — подключить · {tail}', { slot: slotName(target), tail });
       } else if (slot) {
         state.wirePending = null;
-        label.textContent = `${slotName(slot)}: ${wireOf(res, slot) ? 'уже занят' : slot.id === draft.from.id ? 'тот же объект' : slot.type !== draft.from.type ? 'другой тип' : 'нужен ' + (draft.from.dir === 'out' ? 'вход' : 'выход')} · ${tail}`;
+        label.textContent = t('{slot}: {why} · {tail}', { slot: slotName(slot), why: wireOf(res, slot) ? t('уже занят') : slot.id === draft.from.id ? t('тот же объект') : slot.type !== draft.from.type ? t('другой тип') : draft.from.dir === 'out' ? t('нужен вход') : t('нужен выход'), tail });
         label.className = 'viewer3d__label viewer3d__label--bad';
       } else if (end && draft.points.length < MAX_WIRE_POINTS) {
         state.wirePending = { type: 'point', at: end };
-        label.textContent = `${what}: клик — точка крепления · ${tail}`;
+        label.textContent = t('{what}: клик — точка крепления · {tail}', { what, tail });
       } else {
         state.wirePending = null;
         label.textContent = `${what}: ${tail}`;
@@ -888,19 +891,19 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ resolved, mode, raid, raidPlay, fra
         const ray = aimRay();
         const yaw = (Math.atan2(-ray.dir[2], -ray.dir[0]) * 180) / Math.PI + 90 * state.alt;
         const y = Math.max(FOUNDATION_TOP.min, Math.round(at.y * 100) / 100);
-        const t = freePlacement(res, kind, [at.x, y, at.z], yaw);
-        if (!t) return none();
+        const tf = freePlacement(res, kind, [at.x, y, at.z], yaw);
+        if (!tf) return none();
         host.dataset.hover = 'ground';
         drawSockets([], null);
         const below = surfaceBelow(at.x, y, at.z);
-        label.textContent = `Стабильность 100% · верх в ${(y - below.y).toFixed(2)} м над ${below.rock ? 'скалой' : 'землёй'}`;
-        showGhost(`free|${kind}`, { type: 'free', kind, t }, () => {
+        label.textContent = below.rock ? t('Стабильность 100% · верх в {h} м над скалой', { h: (y - below.y).toFixed(2) }) : t('Стабильность 100% · верх в {h} м над землёй', { h: (y - below.y).toFixed(2) });
+        showGhost(`free|${kind}`, { type: 'free', kind, t: tf }, () => {
           const el: ResolvedElement = { id: '__ghost__', kind, grade: 'twig', position: [0, 0, 0], rotation: 0, level: 0 };
           return ghostify(buildElement(el, undefined, undefined, piecesWith(EMPTY, el)), GHOST_MAT);
         });
-        state.pending = { type: 'free', kind, t };
+        state.pending = { type: 'free', kind, t: tf };
         const g = ghost.children[0];
-        if (g) { g.position.set(...t.position); g.rotation.set(0, (-t.rotation * Math.PI) / 180, 0); }
+        if (g) { g.position.set(...tf.position); g.rotation.set(0, (-tf.rotation * Math.PI) / 180, 0); }
       };
       if (res.elements.length === 0) {
         if (ed.tool !== 'build' || !KINDS[ed.kind].isFoundation) return none();
@@ -965,7 +968,7 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ resolved, mode, raid, raidPlay, fra
         const src = content.children.find(c => c.userData.id === hit.id);
         if (!src) return none();
         const st = state.stability.get(hit.id);
-        if (st !== undefined) label.textContent = `${hit.id}: стабильность ${Math.round(st * 100)}%`;
+        if (st !== undefined) label.textContent = t('{id}: стабильность {pct}%', { id: hit.id, pct: Math.round(st * 100) });
         const mat = HAMMER_MAT;
         return showGhost(`hammer|${hit.id}`, { type: 'hammer', id: hit.id, deployable: hit.deployable }, () => ghostify(
           hit.deployable ? buildDeployable(res.deployables.find(d => d.id === hit.id)!) : buildElement(res.elements.find(e => e.id === hit.id)!, gableWalls(res).get(hit.id), undefined, state.pieces.get(hit.id)), mat));
@@ -1009,7 +1012,7 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ resolved, mode, raid, raidPlay, fra
           const g = ghost.children[0];
           if (g) { g.position.set(...bad.position); g.rotation.y = (-bad.rotation * Math.PI) / 180; }
           const clash = balloon && KINDS[hostEl.kind].boat && KINDS[hostEl.kind].category === 'cell' ? balloonClash(res, hostEl.id) : null;
-          label.textContent = clash ? `Шар сюда нельзя: ${describeBalloonClash(clash)}` : BOAT_DEPLOY_HINT[ed.deployKind] ?? 'Сюда нельзя: только на фундамент, корпус или пол и не вплотную к другому объекту';
+          label.textContent = clash ? t('Шар сюда нельзя: {why}', { why: describeBalloonClash(clash) }) : BOAT_DEPLOY_HINT[ed.deployKind] ?? t('Сюда нельзя: только на фундамент, корпус или пол и не вплотную к другому объекту');
           label.className = 'viewer3d__label viewer3d__label--bad';
         }
         return;
@@ -1047,13 +1050,13 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ resolved, mode, raid, raidPlay, fra
       } else if (DIRECTED_OBJECTS.includes(d.kind)) {
         const off = Math.round(((rd.rotation - (d.kind === 'steering-wheel' ? boatGrid(res) : boatBow(res))) % 360 + 360) % 360);
         label.textContent = d.kind === 'steering-wheel'
-          ? `Нос корабля — по синей стрелке · ${off}° к сетке корпуса · R — повернуть на 45°`
-          : `Тяга по синей стрелке · ${off === 0 ? 'точно по курсу' : `${off > 180 ? 360 - off : off}° от курса`} · R — повернуть на 45°`;
+          ? t('Нос корабля — по синей стрелке · {off}° к сетке корпуса · R — повернуть на 45°', { off })
+          : off === 0 ? t('Тяга по синей стрелке · точно по курсу · R — повернуть на 45°') : t('Тяга по синей стрелке · {off}° от курса · R — повернуть на 45°', { off: off > 180 ? 360 - off : off });
       } else if (d.kind === 'airship-balloon') {
-        label.textContent = `Шар: +${BALLOON_LIFT} кг подъёмной силы · купол ${BALLOON_RADIUS * 2} м в ширину`;
+        label.textContent = t('Шар: +{lift} кг подъёмной силы · купол {w} м в ширину', { lift: BALLOON_LIFT, w: BALLOON_RADIUS * 2 });
         label.className = 'viewer3d__label';
       } else if (isBoatObject(d.kind) && !EDGE_OBJECTS.includes(d.kind)) {
-        label.textContent = snap ? 'Прижат к краю · R — повернуть на 90°' : 'R — повернуть на 45° · Shift — прижать к краю';
+        label.textContent = snap ? t('Прижат к краю · R — повернуть на 90°') : t('R — повернуть на 45° · Shift — прижать к краю');
         label.className = 'viewer3d__label';
       }
     };
@@ -1061,7 +1064,7 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ resolved, mode, raid, raidPlay, fra
     const refresh = () => {
       refreshGhost();
       const pend = state.pending;
-      const reason = pend && pend.type !== 'hammer' ? placementBlock() ?? (throughRock() ? 'Сквозь скалу: из камня должен торчать хоть кусочек блока' : null) : null;
+      const reason = pend && pend.type !== 'hammer' ? placementBlock() ?? (throughRock() ? t('Сквозь скалу: из камня должен торчать хоть кусочек блока') : null) : null;
       if (!reason) return;
       if (ghost.children[0]) ghostify(ghost.children[0], BLOCKED_MAT);
       state.ghostKey = '';
@@ -1509,7 +1512,7 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ resolved, mode, raid, raidPlay, fra
   return (
     <>
       <div className={`viewer3d${editor && mode === 'fly' ? ' viewer3d--aim' : ''}`} ref={hostRef} />
-      {radial && <RadialMenu x={rx} y={ry} items={radial.items} sel={radial.sel} outer={outer} title={radial.tool === 'hammer' ? 'Выбери действие' : 'Выбери'} />}
+      {radial && <RadialMenu x={rx} y={ry} items={radial.items} sel={radial.sel} outer={outer} title={radial.tool === 'hammer' ? t('Выбери действие') : t('Выбери')} />}
     </>
   );
 };

@@ -4,6 +4,7 @@ import registryJson from '../../docs/game/convars.json';
 import ruJson from '../../docs/game/convars.ru.json';
 import iconsJson from '../../docs/game/icons.json';
 import type { IconManifest } from './icons';
+import { isEn, t } from '../i18n/index.ts';
 
 const files = import.meta.glob('../../docs/game/pages/*.md', {
   query: '?raw',
@@ -35,7 +36,7 @@ export const CONVAR_PAGES: ReadonlyMap<string, string[]> = (() => {
 })();
 
 export function conVarDescription(c: ConVar): string {
-  return CONVAR_RU[c.name] ?? c.help;
+  return isEn ? c.help : CONVAR_RU[c.name] ?? c.help;
 }
 
 function cell(s: string): string {
@@ -51,16 +52,14 @@ function settingsPage(): DocPage {
     groups.set(ns, [...(groups.get(ns) ?? []), c]);
   }
   const parts = [
-    '## Как читать',
+    t('## Как читать'),
     '',
-    'Все серверные настройки (ConVar), которые относятся к описанным механикам. ' +
-      'Указано значение по умолчанию; администратор может его изменить, поэтому на модовых и даже ' +
-      '«ванильных» серверах значения бывают другими. Игрок прочитать серверные настройки не может.',
+    t('Все серверные настройки (ConVar), которые относятся к описанным механикам. Указано значение по умолчанию; администратор может его изменить, поэтому на модовых и даже «ванильных» серверах значения бывают другими. Игрок прочитать серверные настройки не может.'),
     '',
-    `Всего: ${used.length}.`,
+    t('Всего: {n}.', { n: used.length }),
   ];
   for (const [ns, list] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
-    parts.push('', `## ${ns}`, '', '| Настройка | По умолчанию | Что делает | Где описано |', '|---|---|---|---|');
+    parts.push('', `## ${ns}`, '', t('| Настройка | По умолчанию | Что делает | Где описано |'), '|---|---|---|---|');
     for (const c of list) {
       const where = (CONVAR_PAGES.get(c.name) ?? []).map(id => `[[${id}]]`).join(', ');
       parts.push(`| \`${c.name}\` | ${c.default ?? '—'} | ${cell(conVarDescription(c))} | ${where} |`);
@@ -68,11 +67,11 @@ function settingsPage(): DocPage {
   }
   return {
     id: 'data-server-settings',
-    title: 'Таблица: настройки сервера',
+    title: t('Таблица: настройки сервера'),
     kind: 'data',
     group: 'Сервер и режимы',
     icon: 'ui/gear',
-    summary: 'Все серверные настройки, влияющие на описанные механики: значение по умолчанию, что делают и где описаны.',
+    summary: t('Все серверные настройки, влияющие на описанные механики: значение по умолчанию, что делают и где описаны.'),
     related: ['server-convars', 'game-modes'],
     code: ['ConsoleGen.cs'],
     body: parts.join('\n'),

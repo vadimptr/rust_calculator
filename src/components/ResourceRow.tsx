@@ -1,4 +1,5 @@
 import React from 'react';
+import { LOCALE, isEn, t } from '../i18n/index.ts';
 
 type ResourceKey = 'straw' | 'wood' | 'stone' | 'metal' | 'hqm';
 
@@ -9,15 +10,15 @@ interface ResourceRowProps {
 }
 
 const RESOURCE_CONFIG: Record<ResourceKey, { icon: string; label: string; colorVar: string }> = {
-  straw: { icon: '🌾', label: 'Солома',    colorVar: 'var(--color-straw)' },
-  wood:  { icon: '🪵', label: 'Дерево',    colorVar: 'var(--color-wood)'  },
-  stone: { icon: '🪨', label: 'Камень',    colorVar: 'var(--color-stone)' },
-  metal: { icon: '⚙️', label: 'Металл',    colorVar: 'var(--color-metal)' },
-  hqm:   { icon: '💎', label: 'МВК',       colorVar: 'var(--color-hqm)'   },
+  straw: { icon: '🌾', label: t('Солома'), colorVar: 'var(--color-straw)' },
+  wood:  { icon: '🪵', label: t('Дерево'), colorVar: 'var(--color-wood)'  },
+  stone: { icon: '🪨', label: t('Камень'), colorVar: 'var(--color-stone)' },
+  metal: { icon: '⚙️', label: isEn ? 'Metal' : 'Металл', colorVar: 'var(--color-metal)' },
+  hqm:   { icon: '💎', label: isEn ? 'HQM' : 'МВК', colorVar: 'var(--color-hqm)'   },
 };
 
 function formatNum(n: number): string {
-  return n.toLocaleString('ru-RU').replace(/ /g, ' ');
+  return n.toLocaleString(LOCALE).replace(/ /g, ' ');
 }
 
 const ResourceRow: React.FC<ResourceRowProps> = ({ resource, value, size = 'md' }) => {

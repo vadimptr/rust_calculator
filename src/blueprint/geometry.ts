@@ -14,6 +14,7 @@ import type {
   Attach, Blueprint, Deployable, Element, ElementKind, Grade, Issue, LegacyBlueprint, LegacyElement, Resolved, ResolvedDeployable, ResolvedElement,
   Socket, Transform,
 } from './types.ts';
+import { t } from '../i18n/index.ts';
 
 const DEG = Math.PI / 180;
 
@@ -271,70 +272,70 @@ function resolveDeployables(deployables: Deployable[], byId: Map<string, Resolve
   const openings = new Map<string, string>();
   for (const d of deployables) {
     const parent = byId.get(d.attach.to);
-    if (!parent) { issues.push(err('V02', d.id, `attach.to ссылается на несуществующий элемент «${d.attach.to}»`)); continue; }
+    if (!parent) { issues.push(err('V02', d.id, t('attach.to ссылается на несуществующий элемент «{attachTo}»', { attachTo: d.attach.to }))); continue; }
     const info = KINDS[parent.kind];
     if (DECK[d.kind]?.mount === 'wall') {
       if (d.attach.socket !== 'face' || info.category !== 'wallType') {
-        issues.push(err('V04', d.id, `${d.kind} вешается на стену, а не на ${parent.kind}`));
+        issues.push(err('V04', d.id, t('{kind} вешается на стену, а не на {parentKind}', { kind: d.kind, parentKind: parent.kind })));
         continue;
       }
     } else if (isBoatObject(d.kind)) {
       if (d.hanging && !DECK[d.kind]?.hangs) {
-        issues.push(err('V04', d.id, `${d.kind} нельзя повесить вниз головой`));
+        issues.push(err('V04', d.id, t('{kind} нельзя повесить вниз головой', { kind: d.kind })));
         continue;
       }
       if ((DECK[d.kind]?.mount === 'ceiling' || d.hanging) && (d.attach.socket !== 'top' || info.category !== 'cell' || info.isFoundation)) {
-        issues.push(err('V04', d.id, `${d.kind} вешается под потолок — под пол, а не на ${parent.kind}`));
+        issues.push(err('V04', d.id, t('{kind} вешается под потолок — под пол, а не на {parentKind}', { kind: d.kind, parentKind: parent.kind })));
         continue;
       }
       if (d.attach.socket !== 'top' || info.category !== 'cell' || info.isFrame || (isBoatOnly(d.kind) && !info.boat)) {
-        issues.push(err('V04', d.id, isBoatOnly(d.kind) ? `${d.kind} ставится только на корпус или пол корабля, а не на ${parent.kind}` : `${d.kind} ставится только на фундамент или пол, а не на ${parent.kind}`));
+        issues.push(err('V04', d.id, isBoatOnly(d.kind) ? t('{kind} ставится только на корпус или пол корабля, а не на {parentKind}', { kind: d.kind, parentKind: parent.kind }) : t('{kind} ставится только на фундамент или пол, а не на {parentKind}', { kind: d.kind, parentKind: parent.kind })));
         continue;
       }
       if (d.kind === 'small-engine' && !info.isFoundation) {
-        issues.push(err('V04', d.id, `Мотор ставится только на корпус, а не на ${parent.kind}`));
+        issues.push(err('V04', d.id, t('Мотор ставится только на корпус, а не на {parentKind}', { parentKind: parent.kind })));
         continue;
       }
     } else if (d.kind === 'tool-cupboard') {
       if (d.attach.socket !== 'top' || info.category !== 'cell' || info.isFrame) {
-        issues.push(err('V04', d.id, `Шкаф ставится только на top фундамента или пола, а не на ${parent.kind}`));
+        issues.push(err('V04', d.id, t('Шкаф ставится только на top фундамента или пола, а не на {parentKind}', { parentKind: parent.kind })));
         continue;
       }
     } else if (d.kind === 'drop-box') {
       if (d.attach.socket !== 'face' || info.category !== 'wallType' || info.opening || isLowWall(parent.kind)) {
-        issues.push(err('V04', d.id, `Дроп-бокс вешается только на грань стены, а не на ${parent.kind}`));
+        issues.push(err('V04', d.id, t('Дроп-бокс вешается только на грань стены, а не на {parentKind}', { parentKind: parent.kind })));
         continue;
       }
     } else if (isHatch(d.kind)) {
       if (d.attach.socket !== 'opening' || !info.isFrame) {
-        issues.push(err('V04', d.id, `Люк ставится только в раму пола, а не в ${parent.kind}.${d.attach.socket}`));
+        issues.push(err('V04', d.id, t('Люк ставится только в раму пола, а не в {parentKind}.{attachSocket}', { parentKind: parent.kind, attachSocket: d.attach.socket })));
         continue;
       }
       if (!hatchFits(d.kind, parent.kind)) {
-        issues.push(err('V11', d.id, info.boat && info.shape === HATCH_INFO[d.kind].shape ? `${d.kind} нельзя ставить на корабль` : `${d.kind} не подходит к ${parent.kind}`));
+        issues.push(err('V11', d.id, info.boat && info.shape === HATCH_INFO[d.kind].shape ? t('{kind} нельзя ставить на корабль', { kind: d.kind }) : t('{kind} не подходит к {parentKind}', { kind: d.kind, parentKind: parent.kind })));
         continue;
       }
       const prev = openings.get(parent.id);
-      if (prev) { issues.push(err('V11', d.id, `В раме «${parent.id}» уже стоит «${prev}»`)); continue; }
+      if (prev) { issues.push(err('V11', d.id, t('В раме «{parentId}» уже стоит «{prev}»', { parentId: parent.id, prev }))); continue; }
       openings.set(parent.id, d.id);
     } else {
       if (d.attach.socket !== 'opening' || !info.opening) {
-        issues.push(err('V04', d.id, `Дверь ставится только в opening проёма, а не в ${parent.kind}.${d.attach.socket}`));
+        issues.push(err('V04', d.id, t('Дверь ставится только в opening проёма, а не в {parentKind}.{attachSocket}', { parentKind: parent.kind, attachSocket: d.attach.socket })));
         continue;
       }
       if (!openingAccepts(info.opening).includes(d.kind)) {
-        issues.push(err('V11', d.id, `${d.kind} не подходит к ${parent.kind}`)); continue;
+        issues.push(err('V11', d.id, t('{kind} не подходит к {parentKind}', { kind: d.kind, parentKind: parent.kind }))); continue;
       }
       const prev = openings.get(parent.id);
-      if (prev) { issues.push(err('V11', d.id, `В проёме «${parent.id}» уже стоит «${prev}»`)); continue; }
+      if (prev) { issues.push(err('V11', d.id, t('В проёме «{parentId}» уже стоит «{prev}»', { parentId: parent.id, prev }))); continue; }
       openings.set(parent.id, d.id);
     }
-    const t = placeDeployable(parent, d);
+    const tf = placeDeployable(parent, d);
     out.push({
       id: d.id, kind: d.kind, parent: parent.id, hinge: d.hinge ?? 'left', opens: d.opens ?? 'outward', open: d.open === true, direction: d.direction,
       ...(d.hanging ? { hanging: true } : {}),
-      position: t.position.map(round3) as [number, number, number],
-      rotation: round3(norm360(t.rotation)), level: t.level,
+      position: tf.position.map(round3) as [number, number, number],
+      rotation: round3(norm360(tf.rotation)), level: tf.level,
     } satisfies ResolvedDeployable);
   }
   return out;
@@ -343,7 +344,7 @@ function resolveDeployables(deployables: Deployable[], byId: Map<string, Resolve
 function uniqueIds(items: { id: string }[], issues: Issue[]): void {
   const seen = new Set<string>();
   for (const x of items) {
-    if (seen.has(x.id)) issues.push(err('V01', x.id, `Повторяющийся id «${x.id}»`));
+    if (seen.has(x.id)) issues.push(err('V01', x.id, t('Повторяющийся id «{id}»', { id: x.id })));
     seen.add(x.id);
   }
 }
@@ -351,7 +352,7 @@ function uniqueIds(items: { id: string }[], issues: Issue[]): void {
 function checkFoundationHeight(e: { id: string; kind: ElementKind; position: [number, number, number] }, issues: Issue[], onTerrain = false): void {
   if (!KINDS[e.kind].isFoundation) return;
   const y = e.position[1];
-  if (y < FOUNDATION_TOP.min - 1e-6 || (!onTerrain && y > FOUNDATION_TOP.max + 1e-6)) issues.push(err('V12', e.id, `Фундамент на высоте ${round3(y)} м: верх должен быть от ${FOUNDATION_TOP.min} до ${FOUNDATION_TOP.max} м над землёй`));
+  if (y < FOUNDATION_TOP.min - 1e-6 || (!onTerrain && y > FOUNDATION_TOP.max + 1e-6)) issues.push(err('V12', e.id, t('Фундамент на высоте {y} м: верх должен быть от {min} до {max} м над землёй', { y: round3(y), min: FOUNDATION_TOP.min, max: FOUNDATION_TOP.max })));
 }
 
 export function isLegacy(bp: Blueprint | LegacyBlueprint): bp is LegacyBlueprint {
@@ -373,7 +374,7 @@ export function resolveBlueprint(bp: Blueprint | LegacyBlueprint): ResolveResult
     }));
   }
   for (const e of elements) {
-    if (!KINDS[e.kind]) { issues.push(err('V03', e.id, `Неизвестный тип «${e.kind}»`)); continue; }
+    if (!KINDS[e.kind]) { issues.push(err('V03', e.id, t('Неизвестный тип «{kind}»', { kind: e.kind }))); continue; }
     checkFoundationHeight(e, issues, groundTerrain(terrain));
     const r: ResolvedElement = {
       id: e.id, kind: e.kind, grade: e.grade ?? defaultGrade, ...(e.bunker ? { bunker: true } : {}), ...(e.inverted ? { inverted: true } : {}),
@@ -381,7 +382,7 @@ export function resolveBlueprint(bp: Blueprint | LegacyBlueprint): ResolveResult
       rotation: round3(norm360(e.rotation)), level: round3(e.position[1] / 3),
     };
     const other = resolved.elements.find(o => clash(r, o));
-    if (other) issues.push(err('V05', e.id, `Место уже занято элементом «${other.id}»`));
+    if (other) issues.push(err('V05', e.id, t('Место уже занято элементом «{otherId}»', { otherId: other.id })));
     resolved.elements.push(r);
   }
   const byId = new Map(resolved.elements.map(e => [e.id, e]));
@@ -423,10 +424,10 @@ function resolveLegacy(bp: LegacyBlueprint): ResolveResult {
   const roots = elements.filter(e => e.root === true || !e.attach);
   if (roots.length !== 1) {
     issues.push(err('V02', undefined, roots.length === 0
-      ? 'Нет корневого фундамента (root: true)'
-      : `Корней должно быть ровно один, найдено ${roots.length}: ${roots.map(r => r.id).join(', ')}`));
+      ? t('Нет корневого фундамента (root: true)')
+      : t('Корней должно быть ровно один, найдено {n}: {ids}', { n: roots.length, ids: roots.map(r => r.id).join(', ') })));
   } else if (!KINDS[roots[0].kind]?.isFoundation) {
-    issues.push(err('V02', roots[0].id, `Корнем может быть только фундамент, а не ${roots[0].kind}`));
+    issues.push(err('V02', roots[0].id, t('Корнем может быть только фундамент, а не {kind}', { kind: roots[0].kind })));
   }
 
   // V03/V04: сокеты существуют и совместимы
@@ -435,38 +436,38 @@ function resolveLegacy(bp: LegacyBlueprint): ResolveResult {
     if (!e.attach) continue;
     const parent = byId.get(e.attach.to);
     if (!parent) {
-      issues.push(err('V02', e.id, `attach.to ссылается на несуществующий элемент «${e.attach.to}»`));
+      issues.push(err('V02', e.id, t('attach.to ссылается на несуществующий элемент «{attachTo}»', { attachTo: e.attach.to })));
       continue;
     }
-    if (!KINDS[e.kind]) { issues.push(err('V03', e.id, `Неизвестный тип «${e.kind}»`)); continue; }
+    if (!KINDS[e.kind]) { issues.push(err('V03', e.id, t('Неизвестный тип «{kind}»', { kind: e.kind }))); continue; }
     // крепление смещением: блок держится не сокетом, а положением относительно элемента `to`
     if (e.attach.socket === 'offset') {
-      if (!e.attach.offset) { issues.push(err('V03', e.id, 'Для socket offset нужно поле offset')); continue; }
+      if (!e.attach.offset) { issues.push(err('V03', e.id, t('Для socket offset нужно поле offset'))); continue; }
       const list = children.get(parent.id) ?? [];
       list.push(e);
       children.set(parent.id, list);
       continue;
     }
     if (!socketsOf(parent.kind).includes(e.attach.socket)) {
-      issues.push(err('V03', e.id, `У ${parent.kind} «${parent.id}» нет сокета ${e.attach.socket}`));
+      issues.push(err('V03', e.id, t('У {parentKind} «{parentId}» нет сокета {attachSocket}', { parentKind: parent.kind, parentId: parent.id, attachSocket: e.attach.socket })));
       continue;
     }
     const self = e.attach.selfSocket ?? defaultSelfSocket(e.kind);
     if (!self) {
-      issues.push(err('V03', e.id, `Для ${e.kind} нужно указать selfSocket`));
+      issues.push(err('V03', e.id, t('Для {kind} нужно указать selfSocket', { kind: e.kind })));
       continue;
     }
     if (!socketsOf(e.kind).includes(self)) {
-      issues.push(err('V03', e.id, `У ${e.kind} нет сокета ${self}`));
+      issues.push(err('V03', e.id, t('У {kind} нет сокета {self}', { kind: e.kind, self })));
       continue;
     }
     if (!canAttach(parent.kind, e.attach.socket, e.kind, self)) {
-      issues.push(err('V04', e.id, `${e.kind}.${self} нельзя крепить к ${parent.kind}.${e.attach.socket}`));
+      issues.push(err('V04', e.id, t('{kind}.{self} нельзя крепить к {parentKind}.{attachSocket}', { kind: e.kind, self, parentKind: parent.kind, attachSocket: e.attach.socket })));
       continue;
     }
     const rampHigh = e.kind === 'ramp' && e.attach.socket === 'top' && e.attach.rise === RAMP_HIGH_RISE;
     if (e.attach.rise && !rampHigh && !(KINDS[parent.kind].isFoundation && KINDS[e.kind].isFoundation && edgeIndex(e.attach.socket) !== null)) {
-      issues.push(err('V04', e.id, 'rise допустим только у фундамента, приставленного к ребру фундамента, и у съезда на верху ячейки (0.75)'));
+      issues.push(err('V04', e.id, t('rise допустим только у фундамента, приставленного к ребру фундамента, и у съезда на верху ячейки (0.75)')));
       continue;
     }
     const list = children.get(parent.id) ?? [];
@@ -482,7 +483,7 @@ function resolveLegacy(bp: LegacyBlueprint): ResolveResult {
       if (c.attach!.socket === 'offset') continue;
       const key = slotKey(parent, c.attach!.socket, c, c.attach!.flip === true);
       const prev = slots.get(key);
-      if (prev) issues.push(err('V05', c.id, `Слот ${key} уже занят элементом «${prev}»`));
+      if (prev) issues.push(err('V05', c.id, t('Слот {key} уже занят элементом «{prev}»', { key, prev })));
       else slots.set(key, c.id);
     }
   }
@@ -515,7 +516,7 @@ function resolveLegacy(bp: LegacyBlueprint): ResolveResult {
 
   // V02: недостижимые элементы (циклы или оторванные ветки)
   for (const e of elements) {
-    if (!placed.has(e.id)) issues.push(err('V02', e.id, `Элемент «${e.id}» не достижим от корня (цикл или оторванная ветка)`));
+    if (!placed.has(e.id)) issues.push(err('V02', e.id, t('Элемент «{id}» не достижим от корня (цикл или оторванная ветка)', { id: e.id })));
   }
   if (issues.length > 0) return { resolved, issues };
 

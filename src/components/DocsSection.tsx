@@ -4,18 +4,19 @@ import { CONVAR_PAGES, DOC_BY_ID, DOC_PAGES, ITEM_ICONS, PAGE_CONVARS, conVarDes
 import { iconUrl } from '../docs/icons';
 import { schemeToHtml } from '../docs/scheme';
 import { DOC_GROUPS, KIND_LABEL, backlinks, resolveWikiLinks, searchPages, type DocKind, type DocPage } from '../docs/parse';
+import { isEn, t } from '../i18n/index.ts';
 
 type KindFilter = 'all' | DocKind;
 
 const FILTERS: { id: KindFilter; label: string }[] = [
-  { id: 'all', label: 'Всё' },
-  { id: 'mechanic', label: 'Механики' },
-  { id: 'object', label: 'Объекты' },
-  { id: 'scheme', label: 'Схемы' },
-  { id: 'data', label: 'Таблицы' },
+  { id: 'all', label: t('Всё') },
+  { id: 'mechanic', label: t('Механики') },
+  { id: 'object', label: t('Объекты') },
+  { id: 'scheme', label: t('Схемы') },
+  { id: 'data', label: t('Таблицы') },
 ];
 
-const KIND_LETTER: Record<DocKind, string> = { mechanic: 'М', object: 'О', scheme: 'С', data: 'Т' };
+const KIND_LETTER: Record<DocKind, string> = { mechanic: t('М'), object: t('О'), scheme: t('С'), data: t('Т') };
 
 const TITLES: ReadonlyMap<string, string> = new Map(DOC_PAGES.map(p => [p.id, p.title]));
 
@@ -33,6 +34,10 @@ const marked = new Marked({
 
 function renderMarkdown(md: string): string {
   return marked.parse(resolveWikiLinks(md, TITLES), { async: false, gfm: true }) as string;
+}
+
+function RuOnly() {
+  return <p className="docs-ru-only">This page is only available in Russian for now.</p>;
 }
 
 function PageIcon({ page, className }: { page: DocPage; className: string }) {
@@ -57,15 +62,13 @@ function Overview() {
   const count = (k: DocKind) => DOC_PAGES.filter(p => p.kind === k).length;
   return (
     <article className="docs-page">
-      <h2 className="docs-page__title">Как устроен Rust изнутри</h2>
+      <h2 className="docs-page__title">{t('Как устроен Rust изнутри')}</h2>
+      {isEn && <RuOnly />}
       <p className="docs-page__lead">
-        Справочник по игровым механикам Rust.
-        Механики объясняют общие алгоритмы, объекты описывают конкретные вещи и ссылаются на механики,
-        в которых участвуют. Таблицы — справочные числа: HP, защита, урон, рецепты.
+        {t('Справочник по игровым механикам Rust. Механики объясняют общие алгоритмы, объекты описывают конкретные вещи и ссылаются на механики, в которых участвуют. Таблицы — справочные числа: HP, защита, урон, рецепты.')}
       </p>
       <p className="docs-page__meta">
-        Механик: {count('mechanic')}, объектов: {count('object')}, схем: {count('scheme')}, таблиц: {count('data')}.
-        Данные актуальны на 16 октября 2026.
+        {t('Механик: {m}, объектов: {o}, схем: {s}, таблиц: {d}. Данные актуальны на 16 октября 2026.', { m: count('mechanic'), o: count('object'), s: count('scheme'), d: count('data') })}
       </p>
       <div className="docs-groups">
         {DOC_GROUPS.map(g => {
@@ -73,7 +76,7 @@ function Overview() {
           if (!pages.length) return null;
           return (
             <section key={g} className="docs-groups__card">
-              <h3>{g}</h3>
+              <h3>{t(g)}</h3>
               <ul>
                 {pages.map(p => (
                   <li key={p.id}>
@@ -108,15 +111,15 @@ function SettingsBlock({ pageId }: { pageId: string }) {
   const shown = all ? list : list.slice(0, SETTINGS_PREVIEW);
   return (
     <section className="docs-settings">
-      <h3>Настройки сервера</h3>
+      <h3>{t('Настройки сервера')}</h3>
       <p className="docs-settings__hint">
-        Что администратор может изменить в этой механике. Указаны значения по умолчанию;
-        на конкретном сервере они могут быть другими. <a href="#docs/data-server-settings">Все настройки</a>
+        {t('Что администратор может изменить в этой механике. Указаны значения по умолчанию; на конкретном сервере они могут быть другими.')}{' '}
+        <a href="#docs/data-server-settings">{t('Все настройки')}</a>
       </p>
       <div className="docs-md">
         <table>
           <thead>
-            <tr><th>Настройка</th><th>По умолчанию</th><th>Что делает</th><th>Ещё на страницах</th></tr>
+            <tr><th>{t('Настройка')}</th><th>{t('По умолчанию')}</th><th>{t('Что делает')}</th><th>{t('Ещё на страницах')}</th></tr>
           </thead>
           <tbody>
             {shown.map(c => {
@@ -133,7 +136,7 @@ function SettingsBlock({ pageId }: { pageId: string }) {
                         ))
                       : '—'}
                     {others.length > SETTINGS_LINKS && (
-                      <span className="docs-settings__extra"> и ещё {others.length - SETTINGS_LINKS}</span>
+                      <span className="docs-settings__extra"> {t('и ещё {n}', { n: others.length - SETTINGS_LINKS })}</span>
                     )}
                   </td>
                 </tr>
@@ -144,7 +147,7 @@ function SettingsBlock({ pageId }: { pageId: string }) {
       </div>
       {list.length > SETTINGS_PREVIEW && (
         <button type="button" className="docs-settings__more" onClick={() => setAll(v => !v)}>
-          {all ? 'Свернуть' : `Показать все (${list.length})`}
+          {all ? t('Свернуть') : t('Показать все ({n})', { n: list.length })}
         </button>
       )}
     </section>
@@ -161,12 +164,13 @@ function Page({ page }: { page: DocPage }) {
   return (
     <article className="docs-page">
       <nav className="docs-page__crumbs">
-        <a href="#docs">Документация</a> · {page.group} · {KIND_LABEL[page.kind]}
+        <a href="#docs">{t('Документация')}</a> · {t(page.group)} · {KIND_LABEL[page.kind]}
       </nav>
       <h2 className="docs-page__title">
         {page.icon && <img className="docs-page__icon" src={iconUrl(page.icon)} alt="" />}
         {page.title}
       </h2>
+      {isEn && <RuOnly />}
       {page.summary && <p className="docs-page__lead">{page.summary}</p>}
       <div className="docs-md" dangerouslySetInnerHTML={{ __html: html }} />
       {page.id !== 'data-server-settings' && <SettingsBlock key={page.id} pageId={page.id} />}
@@ -174,13 +178,13 @@ function Page({ page }: { page: DocPage }) {
         <footer className="docs-page__footer">
           {related.length > 0 && (
             <div>
-              <h4>Связано</h4>
+              <h4>{t('Связано')}</h4>
               <div className="docs-chips">{related.map(p => <PageLink key={p.id} page={p} />)}</div>
             </div>
           )}
           {incoming.length > 0 && (
             <div>
-              <h4>Упоминается в</h4>
+              <h4>{t('Упоминается в')}</h4>
               <div className="docs-chips">{incoming.map(p => <PageLink key={p.id} page={p} />)}</div>
             </div>
           )}
@@ -209,7 +213,6 @@ export default function DocsSection({ pageId }: { pageId: string | null }) {
       return next;
     });
 
-  // при смене страницы — в самый верх, вместе с шапкой сайта (scrollIntoView прятал шапку)
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [pageId]);
@@ -221,15 +224,15 @@ export default function DocsSection({ pageId }: { pageId: string | null }) {
 
   return (
     <div className="docs">
-      <aside className="docs-nav" aria-label="Оглавление документации">
+      <aside className="docs-nav" aria-label={t('Оглавление документации')}>
         <input
           type="search"
           className="docs-nav__search"
-          placeholder="Поиск: шкаф, сплэш, распад…"
+          placeholder={t('Поиск: шкаф, сплэш, распад…')}
           value={query}
           onChange={e => setQuery(e.target.value)}
         />
-        <div className="docs-nav__filters" role="group" aria-label="Тип страниц">
+        <div className="docs-nav__filters" role="group" aria-label={t('Тип страниц')}>
           {FILTERS.map(f => (
             <button
               key={f.id}
@@ -249,12 +252,12 @@ export default function DocsSection({ pageId }: { pageId: string | null }) {
                 {visible.map(p => (
                   <li key={p.id}>
                     <PageLink page={p} active={p.id === pageId} />
-                    <p className="docs-nav__hint">{p.group}</p>
+                    <p className="docs-nav__hint">{t(p.group)}</p>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="docs-nav__empty">Ничего не нашлось</p>
+              <p className="docs-nav__empty">{t('Ничего не нашлось')}</p>
             )
           ) : (
             DOC_GROUPS.map(g => {
@@ -271,7 +274,7 @@ export default function DocsSection({ pageId }: { pageId: string | null }) {
                       onClick={() => toggleGroup(g)}
                     >
                       <span className={`docs-nav__caret${open ? ' docs-nav__caret--open' : ''}`} aria-hidden="true">▸</span>
-                      {g}
+                      {t(g)}
                       <span className="docs-nav__count">{pages.length}</span>
                     </button>
                   </h3>
@@ -291,8 +294,8 @@ export default function DocsSection({ pageId }: { pageId: string | null }) {
       <div className="docs-main" ref={mainRef}>
         {pageId && !page ? (
           <article className="docs-page">
-            <h2 className="docs-page__title">Страница не найдена</h2>
-            <p>Нет страницы «{pageId}». <a href="#docs">К оглавлению</a></p>
+            <h2 className="docs-page__title">{t('Страница не найдена')}</h2>
+            <p>{t('Нет страницы «{id}».', { id: pageId })} <a href="#docs">{t('К оглавлению')}</a></p>
           </article>
         ) : page ? (
           <Page page={page} />

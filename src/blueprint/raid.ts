@@ -7,30 +7,31 @@ import type { ExplosiveType, RaidCostRule, RaidMethod } from '../types/index.ts'
 import { isBoatObject } from './boat.ts';
 import { KINDS, apothem, edgeAngle, edgeCount, wallHeight } from './catalog.ts';
 import type { BoatObjectKind, DeployableKind, Grade, Resolved, ResolvedDeployable, ResolvedElement } from './types.ts';
+import { t } from '../i18n/index.ts';
 
 export const OUTSIDE = '__outside__';
 
 /** Рейд дверей и вставок в окна (обновление 2026-09). optimal — минимум серы. */
 export const DOOR_RAID_RULES: Record<Exclude<DeployableKind, 'tool-cupboard' | 'drop-box' | BoatObjectKind>, RaidCostRule> = {
-  'wooden-door':             { blockId: 'wooden-door', blockName: 'Деревянная дверь', satchel: 2, rocket: 1, c4: 1, explosiveAmmo: 18, optimal: { explosiveAmmo: 18 } },
-  'wooden-double-door':      { blockId: 'wooden-double-door', blockName: 'Двойная деревянная дверь', satchel: 2, rocket: 1, c4: 1, explosiveAmmo: 18, optimal: { explosiveAmmo: 18 } },
-  'sheet-metal-door':        { blockId: 'sheet-metal-door', blockName: 'Металлическая дверь', satchel: 4, rocket: 2, c4: 1, explosiveAmmo: 63, optimal: { explosiveAmmo: 63 } },
-  'sheet-metal-double-door': { blockId: 'sheet-metal-double-door', blockName: 'Двойная металлическая дверь', satchel: 4, rocket: 2, c4: 1, explosiveAmmo: 63, optimal: { explosiveAmmo: 63 } },
-  'garage-door':             { blockId: 'garage-door', blockName: 'Гаражная дверь', satchel: 9, rocket: 3, c4: 2, explosiveAmmo: 150, optimal: { explosiveAmmo: 150 } },
-  'armored-door':            { blockId: 'armored-door', blockName: 'Бронированная дверь', satchel: 15, rocket: 5, c4: 3, explosiveAmmo: 250, optimal: { explosiveAmmo: 250 } },
-  'armored-double-door':     { blockId: 'armored-double-door', blockName: 'Двойная бронированная дверь', satchel: 15, rocket: 5, c4: 3, explosiveAmmo: 250, optimal: { explosiveAmmo: 250 } },
-  'strengthened-glass-window': { blockId: 'strengthened-glass-window', blockName: 'Укреплённое стекло', satchel: 9, rocket: 3, c4: 2, explosiveAmmo: 140, optimal: { explosiveAmmo: 140 } },
-  'reinforced-glass-window':   { blockId: 'reinforced-glass-window', blockName: 'Усиленное стекло', satchel: 12, rocket: 4, c4: 2, explosiveAmmo: 200, optimal: { c4: 2 } },
-  'metal-window-bars':         { blockId: 'metal-window-bars', blockName: 'Металлическая решётка', satchel: 12, rocket: 4, c4: 2, explosiveAmmo: 200, optimal: { c4: 2 } },
-  'metal-embrasure':           { blockId: 'metal-embrasure', blockName: 'Металлическая амбразура', satchel: 12, rocket: 4, c4: 2, explosiveAmmo: 200, optimal: { c4: 2 } },
-  'ladder-hatch':                  { blockId: 'ladder-hatch', blockName: 'Люк с лестницей', satchel: 4, rocket: 2, c4: 1, explosiveAmmo: 63, optimal: { explosiveAmmo: 63 } },
-  'triangle-ladder-hatch':         { blockId: 'triangle-ladder-hatch', blockName: 'Треугольный люк с лестницей', satchel: 4, rocket: 2, c4: 1, explosiveAmmo: 63, optimal: { explosiveAmmo: 63 } },
-  'armored-ladder-hatch':          { blockId: 'armored-ladder-hatch', blockName: 'Бронированный люк', satchel: 15, rocket: 5, c4: 3, explosiveAmmo: 250, optimal: { explosiveAmmo: 250 } },
-  'armored-triangle-ladder-hatch': { blockId: 'armored-triangle-ladder-hatch', blockName: 'Треугольный бронированный люк', satchel: 15, rocket: 5, c4: 3, explosiveAmmo: 250, optimal: { explosiveAmmo: 250 } },
+  'wooden-door':             { blockId: 'wooden-door', blockName: t('Деревянная дверь'), satchel: 2, rocket: 1, c4: 1, explosiveAmmo: 18, optimal: { explosiveAmmo: 18 } },
+  'wooden-double-door':      { blockId: 'wooden-double-door', blockName: t('Двойная деревянная дверь'), satchel: 2, rocket: 1, c4: 1, explosiveAmmo: 18, optimal: { explosiveAmmo: 18 } },
+  'sheet-metal-door':        { blockId: 'sheet-metal-door', blockName: t('Металлическая дверь'), satchel: 4, rocket: 2, c4: 1, explosiveAmmo: 63, optimal: { explosiveAmmo: 63 } },
+  'sheet-metal-double-door': { blockId: 'sheet-metal-double-door', blockName: t('Двойная металлическая дверь'), satchel: 4, rocket: 2, c4: 1, explosiveAmmo: 63, optimal: { explosiveAmmo: 63 } },
+  'garage-door':             { blockId: 'garage-door', blockName: t('Гаражная дверь'), satchel: 9, rocket: 3, c4: 2, explosiveAmmo: 150, optimal: { explosiveAmmo: 150 } },
+  'armored-door':            { blockId: 'armored-door', blockName: t('Бронированная дверь'), satchel: 15, rocket: 5, c4: 3, explosiveAmmo: 250, optimal: { explosiveAmmo: 250 } },
+  'armored-double-door':     { blockId: 'armored-double-door', blockName: t('Двойная бронированная дверь'), satchel: 15, rocket: 5, c4: 3, explosiveAmmo: 250, optimal: { explosiveAmmo: 250 } },
+  'strengthened-glass-window': { blockId: 'strengthened-glass-window', blockName: t('Укреплённое стекло'), satchel: 9, rocket: 3, c4: 2, explosiveAmmo: 140, optimal: { explosiveAmmo: 140 } },
+  'reinforced-glass-window':   { blockId: 'reinforced-glass-window', blockName: t('Усиленное стекло'), satchel: 12, rocket: 4, c4: 2, explosiveAmmo: 200, optimal: { c4: 2 } },
+  'metal-window-bars':         { blockId: 'metal-window-bars', blockName: t('Металлическая решётка'), satchel: 12, rocket: 4, c4: 2, explosiveAmmo: 200, optimal: { c4: 2 } },
+  'metal-embrasure':           { blockId: 'metal-embrasure', blockName: t('Металлическая амбразура'), satchel: 12, rocket: 4, c4: 2, explosiveAmmo: 200, optimal: { c4: 2 } },
+  'ladder-hatch':                  { blockId: 'ladder-hatch', blockName: t('Люк с лестницей'), satchel: 4, rocket: 2, c4: 1, explosiveAmmo: 63, optimal: { explosiveAmmo: 63 } },
+  'triangle-ladder-hatch':         { blockId: 'triangle-ladder-hatch', blockName: t('Треугольный люк с лестницей'), satchel: 4, rocket: 2, c4: 1, explosiveAmmo: 63, optimal: { explosiveAmmo: 63 } },
+  'armored-ladder-hatch':          { blockId: 'armored-ladder-hatch', blockName: t('Бронированный люк'), satchel: 15, rocket: 5, c4: 3, explosiveAmmo: 250, optimal: { explosiveAmmo: 250 } },
+  'armored-triangle-ladder-hatch': { blockId: 'armored-triangle-ladder-hatch', blockName: t('Треугольный бронированный люк'), satchel: 15, rocket: 5, c4: 3, explosiveAmmo: 250, optimal: { explosiveAmmo: 250 } },
 };
 
 /** Ветки ломаются инструментом: взрывчатки 0. */
-const TWIG_RULE: RaidCostRule = { blockId: 'twig', blockName: 'Солома', satchel: 0, rocket: 0, c4: 0, explosiveAmmo: 0, optimal: {} };
+const TWIG_RULE: RaidCostRule = { blockId: 'twig', blockName: t('Солома'), satchel: 0, rocket: 0, c4: 0, explosiveAmmo: 0, optimal: {} };
 
 export interface RaidStep {
   id: string;

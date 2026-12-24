@@ -1,6 +1,7 @@
 import type { Blueprint } from './types.ts';
 import { BOAT_TAG } from './boat.ts';
 import { AIRSHIP_TAG } from './airship.ts';
+import { t } from '../i18n/index.ts';
 
 export interface SchemeSummary {
   id: string;
@@ -15,11 +16,17 @@ export interface Scheme extends SchemeSummary {
   doc: Blueprint;
 }
 
+function serverMessage(text: string): string {
+  const long = /^Название длиннее (\d+) символов$/.exec(text);
+  if (long) return t('Название длиннее {n} символов', { n: long[1] });
+  return t(text);
+}
+
 export class ApiError extends Error {
   status: number;
   body: Record<string, unknown>;
   constructor(status: number, body: Record<string, unknown>) {
-    super(typeof body.error === 'string' ? body.error : `Ошибка сервера ${status}`);
+    super(typeof body.error === 'string' ? serverMessage(body.error) : t('Ошибка сервера {status}', { status }));
     this.status = status;
     this.body = body;
   }
@@ -51,7 +58,7 @@ async function send(method: string, path: string, body: unknown, token: string):
   try {
     return await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   } catch {
-    throw new ApiError(0, { error: 'Сервер схем недоступен' });
+    throw new ApiError(0, { error: t('Сервер схем недоступен') });
   }
 }
 
@@ -59,7 +66,7 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
   let token = storedToken();
   let res = await send(method, path, body, token);
   while (res.status === 401 && method !== 'GET') {
-    const entered = window.prompt(token ? 'Токен не подошёл. Введи токен записи ещё раз' : 'Сохранять схемы можно только с токеном записи. Введи его', '')?.trim();
+    const entered = window.prompt(token ? t('Токен не подошёл. Введи токен записи ещё раз') : t('Сохранять схемы можно только с токеном записи. Введи его'), '')?.trim();
     if (!entered) break;
     token = entered;
     res = await send(method, path, body, token);

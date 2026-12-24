@@ -1,4 +1,5 @@
 import { KINDS, apothem, cellVertices, wallHeight } from './catalog.ts';
+import { t } from '../i18n/index.ts';
 import {
   BOAT_BLOCKS, BOAT_RES_KEYS, DECK_GROUPS, ENGINE_FUEL_PER_SEC, ENGINE_REVERSE, ENGINE_THRUST, MAX_BLOCKS, MAX_DEPLOYABLES, OBJECT_LIMIT,
   blockCost, boatCenter, dragFor, objectCost, outline, run, yawInertia, zero,
@@ -13,16 +14,16 @@ export function isAirshipScheme(bp: Pick<Blueprint, 'meta'> | null | undefined):
 }
 
 export const AIRSHIP_PLAN: { group: string; kinds: ElementKind[] }[] = [
-  { group: 'Основа', kinds: ['airship-floor', 'airship-floor-triangle'] },
-  { group: 'Полы', kinds: ['boat-floor', 'boat-floor-triangle', 'boat-floor-frame', 'boat-floor-frame-triangle'] },
-  { group: 'Стены', kinds: ['boat-wall', 'boat-doorway', 'boat-window', 'boat-low-wall', 'boat-low-wall-barrier', 'boat-low-wall-cannon'] },
-  { group: 'Лестницы', kinds: ['boat-stairs'] },
+  { group: t('Основа'), kinds: ['airship-floor', 'airship-floor-triangle'] },
+  { group: t('Полы'), kinds: ['boat-floor', 'boat-floor-triangle', 'boat-floor-frame', 'boat-floor-frame-triangle'] },
+  { group: t('Стены'), kinds: ['boat-wall', 'boat-doorway', 'boat-window', 'boat-low-wall', 'boat-low-wall-barrier', 'boat-low-wall-cannon'] },
+  { group: t('Лестницы'), kinds: ['boat-stairs'] },
 ];
 
 export const AIRSHIP_FLIGHT: DeployableKind[] = ['airship-balloon', 'airship-engine', 'steering-wheel', 'cannon'];
 
 export const AIRSHIP_DEPLOY_GROUPS: { group: string; kinds: DeployableKind[] }[] = [
-  { group: 'Полёт', kinds: AIRSHIP_FLIGHT },
+  { group: t('Полёт'), kinds: AIRSHIP_FLIGHT },
   ...DECK_GROUPS.slice(1),
 ];
 
@@ -121,12 +122,12 @@ export function balloonClash(resolved: Resolved, hostId: string, selfId?: string
   return null;
 }
 
-const named = (id: string) => (id === '__ghost__' ? 'новый шар' : `«${id}»`);
+const named = (id: string) => (id === '__ghost__' ? t('новый шар') : `«${id}»`);
 
 export function describeBalloonClash(c: BalloonClash): string {
-  if (c.reason === 'top') return `на потолке стоит ${named(c.by)}: шар крепится только к верхнему потолку`;
-  if (c.reason === 'block') return `купол задевает блок ${named(c.by)}`;
-  return `купол пересекается с шаром ${named(c.by)}`;
+  if (c.reason === 'top') return t('на потолке стоит {by}: шар крепится только к верхнему потолку', { by: named(c.by) });
+  if (c.reason === 'block') return t('купол задевает блок {by}', { by: named(c.by) });
+  return t('купол пересекается с шаром {by}', { by: named(c.by) });
 }
 
 function frontWidth(cells: ResolvedElement[], balloons: V3[], heading: number): number {
@@ -236,18 +237,18 @@ export function airshipStats(resolved: Resolved): AirshipStats {
   for (const e of blocks) add(build, blockCost(e.kind));
   for (const d of objects) add(build, objectCost(d.kind));
   const checks: Check[] = [
-    { ok: bases.length > 0, text: 'Есть потолок-основа' },
-    { ok: blocks.length <= MAX_BLOCKS, text: `Блоков ${blocks.length} из ${MAX_BLOCKS}` },
-    { ok: objects.length <= MAX_DEPLOYABLES, text: `Объектов ${objects.length} из ${MAX_DEPLOYABLES}` },
-    { ok: connected(blocks), text: 'Все блоки соединены в одно целое' },
-    { ok: balloons > 0, text: balloons ? `Шаров ${balloons}` : 'Нет ни одного шара: ставь на верхний потолок' },
-    { ok: lift >= weight, text: lift >= weight ? `Подъёмная сила ${lift} кг держит вес ${weight} кг` : `Не взлетит: вес ${weight} кг больше подъёмной силы ${lift} кг, нужно ещё шаров: ${Math.ceil((weight - lift) / BALLOON_LIFT)}` },
-    { ok: clashes.size === 0, text: clashes.size ? `Шаров с помехой: ${clashes.size}` : 'Шары не задевают друг друга и блоки' },
-    { ok: wheels === 1, text: wheels > 1 ? `Штурвалов ${wheels}, нужен ровно один` : wheels ? 'Штурвал стоит: он задаёт нос' : 'Нет штурвала: он задаёт нос' },
-    { ok: engines > 0, text: engines ? `Двигателей ${engines} из ${OBJECT_LIMIT['airship-engine']}` : 'Нет двигателя с пропеллером' },
-    { ok: engines <= OBJECT_LIMIT['airship-engine']!, text: `Двигателей не больше ${OBJECT_LIMIT['airship-engine']}` },
+    { ok: bases.length > 0, text: t('Есть потолок-основа') },
+    { ok: blocks.length <= MAX_BLOCKS, text: t('Блоков {n} из {max}', { n: blocks.length, max: MAX_BLOCKS }) },
+    { ok: objects.length <= MAX_DEPLOYABLES, text: t('Объектов {n} из {max}', { n: objects.length, max: MAX_DEPLOYABLES }) },
+    { ok: connected(blocks), text: t('Все блоки соединены в одно целое') },
+    { ok: balloons > 0, text: balloons ? t('Шаров {n}', { n: balloons }) : t('Нет ни одного шара: ставь на верхний потолок') },
+    { ok: lift >= weight, text: lift >= weight ? t('Подъёмная сила {lift} кг держит вес {weight} кг', { lift, weight }) : t('Не взлетит: вес {weight} кг больше подъёмной силы {lift} кг, нужно ещё шаров: {n}', { weight, lift, n: Math.ceil((weight - lift) / BALLOON_LIFT) }) },
+    { ok: clashes.size === 0, text: clashes.size ? t('Шаров с помехой: {n}', { n: clashes.size }) : t('Шары не задевают друг друга и блоки') },
+    { ok: wheels === 1, text: wheels > 1 ? t('Штурвалов {n}, нужен ровно один', { n: wheels }) : wheels ? t('Штурвал стоит: он задаёт нос') : t('Нет штурвала: он задаёт нос') },
+    { ok: engines > 0, text: engines ? t('Двигателей {n} из {max}', { n: engines, max: OBJECT_LIMIT['airship-engine']! }) : t('Нет двигателя с пропеллером') },
+    { ok: engines <= OBJECT_LIMIT['airship-engine']!, text: t('Двигателей не больше {max}', { max: OBJECT_LIMIT['airship-engine']! }) },
   ];
-  if (ahead?.yaw && ahead.yaw.hold > 1) checks.push({ ok: false, text: `Штурвал не удержит прямой ход: нужно ${Math.round(ahead.yaw.hold * 100)}% поворота` });
+  if (ahead?.yaw && ahead.yaw.hold > 1) checks.push({ ok: false, text: t('Штурвал не удержит прямой ход: нужно {p}% поворота', { p: Math.round(ahead.yaw.hold * 100) }) });
   return {
     blocks: blocks.length, bases: bases.length, objects: objects.length, balloons, engines, weight, lift, spare: lift - weight, health, forward, width, drag,
     ahead, reverse, fuelPerMinute: engines * ENGINE_FUEL_PER_SEC * 60, build, checks, clashes,

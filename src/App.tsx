@@ -4,12 +4,13 @@ const BlueprintSection = lazy(() => import('./components/BlueprintSection'));
 const DocsSection = lazy(() => import('./components/DocsSection'));
 
 import './App.css';
+import { LANG, LANGS, setLang, t } from './i18n/index.ts';
 
 type Section = 'build' | 'docs';
 
 const SECTIONS: { id: Section; label: string }[] = [
-  { id: 'build', label: 'Строительство' },
-  { id: 'docs', label: 'Документация' },
+  { id: 'build', label: t('Строительство') },
+  { id: 'docs', label: t('Документация') },
 ];
 
 function sectionFromHash(): Section {
@@ -48,9 +49,9 @@ function App() {
         <div className="app-header__inner">
           <h1 className="app-header__title">
             <span className="app-header__rust">RUST</span>
-            {' '}Калькулятор постройки
+            {' '}{t('Калькулятор постройки')}
           </h1>
-          <nav className="tabs" aria-label="Разделы">
+          <nav className="tabs" aria-label={t('Разделы')}>
             {SECTIONS.map(s => (
               <button
                 key={s.id}
@@ -63,16 +64,29 @@ function App() {
               </button>
             ))}
           </nav>
+          <div className="lang-switch" role="group" aria-label={t('Язык')}>
+            {LANGS.map(l => (
+              <button
+                key={l.id}
+                type="button"
+                className={`lang-switch__btn${l.id === LANG ? ' lang-switch__btn--active' : ''}`}
+                onClick={() => setLang(l.id)}
+                aria-pressed={l.id === LANG}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
         </div>
       </header>
       <div className="app-layout app-layout--wide">
         <main className="app-main">
           {section === 'docs' ? (
-            <Suspense fallback={<div className="bp__loading">Загрузка документации…</div>}>
+            <Suspense fallback={<div className="bp__loading">{t('Загрузка документации…')}</div>}>
               <DocsSection pageId={docId} />
             </Suspense>
           ) : (
-            <Suspense fallback={<div className="bp__loading">Загрузка 3D…</div>}>
+            <Suspense fallback={<div className="bp__loading">{t('Загрузка 3D…')}</div>}>
               <BlueprintSection />
             </Suspense>
           )}

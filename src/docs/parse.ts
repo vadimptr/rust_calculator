@@ -1,4 +1,5 @@
 /** Разбор страниц документации по механикам (docs/game/pages/*.md). Без зависимостей от Vite — тестируется в node. */
+import { t } from '../i18n/index.ts';
 
 export const DOC_GROUPS = [
   'Строительство',
@@ -42,10 +43,10 @@ export interface DocPage {
 }
 
 export const KIND_LABEL: Record<DocKind, string> = {
-  mechanic: 'Механика',
-  object: 'Объект',
-  scheme: 'Схема',
-  data: 'Таблица',
+  mechanic: t('Механика'),
+  object: t('Объект'),
+  scheme: t('Схема'),
+  data: t('Таблица'),
 };
 
 const ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

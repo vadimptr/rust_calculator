@@ -1,4 +1,5 @@
 import type { ResolvedTerrain, TerrainKind } from './types.ts';
+import { t } from '../i18n/index.ts';
 
 interface TerrainInfo {
   label: string;
@@ -10,17 +11,17 @@ interface TerrainInfo {
 
 export const TERRAIN: Record<TerrainKind, TerrainInfo> = {
   'god-rock': {
-    label: 'Скала',
+    label: t('Скала'),
     ground: true,
     offset: { min: -8, max: 4, step: 0.05, nudge: 0.5 },
-    hint: 'Рельеф под скалой в игре бывает разным: подними или опусти её, чтобы пол полости встал как на твоём сервере.',
+    hint: t('Рельеф под скалой в игре бывает разным: подними или опусти её, чтобы пол полости встал как на твоём сервере.'),
     cave: { center: [-2, 1.5, 2], entrance: 240 },
   },
   'hot-air-balloon': {
-    label: 'Воздушный шар',
+    label: t('Воздушный шар'),
     ground: false,
     offset: { min: 0, max: 150, step: 0.5, nudge: 5 },
-    hint: 'Высота — от дна корзины, её в модели нет: купол начинается на 4.9 м выше и заканчивается на 22.7 м.',
+    hint: t('Высота — от дна корзины, её в модели нет: купол начинается на 4.9 м выше и заканчивается на 22.7 м.'),
   },
 };
 

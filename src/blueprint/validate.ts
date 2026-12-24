@@ -7,6 +7,7 @@ import schema from '../../docs/blueprint/schema/blueprint.schema.json' with { ty
 import { isLegacy, resolveBlueprint, upgradeLegacy } from './geometry.ts';
 import { privilegeIssues } from './privilege.ts';
 import type { Blueprint, Issue, LegacyBlueprint, Resolved } from './types.ts';
+import { t } from '../i18n/index.ts';
 
 const ajv = new Ajv2020({ strict: true, strictRequired: false, validateFormats: false, allErrors: true });
 const validateSchema = ajv.compile<Blueprint | LegacyBlueprint>(schema);
@@ -19,7 +20,7 @@ export interface LoadResult {
 
 function schemaIssue(e: ErrorObject): Issue {
   const path = e.instancePath || '/';
-  return { code: 'SCHEMA', level: 'error', message: `${path}: ${e.message ?? 'неверное значение'}` };
+  return { code: 'SCHEMA', level: 'error', message: t('{path}: {e}', { path, e: e.message ?? t('неверное значение') }) };
 }
 
 /** Проверить уже разобранный объект. */
@@ -50,7 +51,7 @@ export function parseBlueprint(text: string): LoadResult {
   } catch (e) {
     return {
       blueprint: null, resolved: null,
-      issues: [{ code: 'JSON', level: 'error', message: `Файл не является корректным JSON: ${(e as Error).message}` }],
+      issues: [{ code: 'JSON', level: 'error', message: t('Файл не является корректным JSON: {e}', { e: (e as Error).message }) }],
     };
   }
   return loadBlueprint(data);

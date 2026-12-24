@@ -1,5 +1,6 @@
 import { entityMatrix } from './meshes.ts';
 import type { ElementKind, Issue, Resolved, ResolvedDeployable, ResolvedElement } from './types.ts';
+import { t } from '../i18n/index.ts';
 
 export const PRIVILEGE_RADIUS = 16;
 const TOUCH = 0.3;
@@ -172,7 +173,7 @@ export function privilegeIssues(resolved: Resolved): Issue[] {
   const issues: Issue[] = [];
   const info = buildings(resolved);
   for (const tcs of info.cupboards.values()) {
-    if (tcs.length > 1) issues.push({ code: 'V13', level: 'warning', id: tcs[1], message: `Два шкафа в одном здании (${tcs.join(', ')}): в игре второй шкаф не ставится` });
+    if (tcs.length > 1) issues.push({ code: 'V13', level: 'warning', id: tcs[1], message: t('Два шкафа в одном здании ({tcs}): в игре второй шкаф не ставится', { tcs: tcs.join(', ') }) });
   }
   const placed = resolved.deployables.filter((d): d is ResolvedDeployable => d.kind === 'tool-cupboard');
   for (const d of placed) {
@@ -184,7 +185,7 @@ export function privilegeIssues(resolved: Resolved): Issue[] {
       let dist = Infinity;
       for (const [id, bb] of info.of) if (bb === b) dist = Math.min(dist, boxDistance(box, info.boxes.get(id)!, PRIVILEGE_RADIUS));
       if (dist <= PRIVILEGE_RADIUS) {
-        issues.push({ code: 'V14', level: 'warning', id: d.id, message: `Шкаф в ${dist.toFixed(1)} м от здания со шкафом «${tcs[0]}»: в игре шкафы ставятся дальше ${PRIVILEGE_RADIUS} м от блоков чужого здания со шкафом` });
+        issues.push({ code: 'V14', level: 'warning', id: d.id, message: t('Шкаф в {dist} м от здания со шкафом «{tcs}»: в игре шкафы ставятся дальше {PRIVILEGE_RADIUS} м от блоков чужого здания со шкафом', { dist: dist.toFixed(1), tcs: tcs[0], PRIVILEGE_RADIUS }) });
         break;
       }
     }

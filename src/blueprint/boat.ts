@@ -1,5 +1,6 @@
 import { KINDS, apothem, cellVertices, edgeAngle, edgeCount } from './catalog.ts';
 import { deployableCost } from './cost.ts';
+import { plural, t } from '../i18n/index.ts';
 import type { Blueprint, DeployableKind, ElementKind, Resolved, ResolvedDeployable, ResolvedElement } from './types.ts';
 
 export const BOAT_TAG = 'boat';
@@ -9,10 +10,10 @@ export function isBoatScheme(bp: Pick<Blueprint, 'meta'> | null | undefined): bo
 }
 
 export const BOAT_PLAN: { group: string; kinds: ElementKind[] }[] = [
-  { group: 'Корпус', kinds: ['boat-hull', 'boat-hull-triangle'] },
-  { group: 'Полы', kinds: ['boat-floor', 'boat-floor-triangle', 'boat-floor-frame', 'boat-floor-frame-triangle'] },
-  { group: 'Стены', kinds: ['boat-wall', 'boat-doorway', 'boat-window', 'boat-low-wall', 'boat-low-wall-barrier', 'boat-low-wall-cannon'] },
-  { group: 'Лестницы', kinds: ['boat-stairs'] },
+  { group: t('Корпус'), kinds: ['boat-hull', 'boat-hull-triangle'] },
+  { group: t('Полы'), kinds: ['boat-floor', 'boat-floor-triangle', 'boat-floor-frame', 'boat-floor-frame-triangle'] },
+  { group: t('Стены'), kinds: ['boat-wall', 'boat-doorway', 'boat-window', 'boat-low-wall', 'boat-low-wall-barrier', 'boat-low-wall-cannon'] },
+  { group: t('Лестницы'), kinds: ['boat-stairs'] },
 ];
 
 export type BoatResKey = 'wood' | 'stone' | 'lgf' | 'metal' | 'hqm' | 'scrap' | 'cloth' | 'tarp' | 'gears' | 'rope' | 'techparts' | 'sewingkit' | 'bpbasic' | 'bpadvanced'
@@ -34,97 +35,97 @@ export interface DeckObject {
 }
 
 export const DECK: Partial<Record<DeployableKind, DeckObject>> = {
-  'sail': { label: 'Парус', short: 'Парус', icon: 'sail', cost: { wood: 150, tarp: 1 }, box: { x: [-0.65, 0.65], z: 1.7, h: 6.25 }, area: [0.59, 0.59] },
-  'small-engine': { label: 'Лодочный мотор', short: 'Мотор', icon: 'smallengine', cost: { hqm: 5, gears: 2, lgf: 50 }, box: { x: [-0.69, 0.69], z: 0.42, h: 1.73 }, area: [0.67, 0.41] },
-  'steering-wheel': { label: 'Штурвал', short: 'Штурвал', icon: 'steeringwheel.boat', cost: { wood: 100 }, box: { x: [-0.36, 0.36], z: 0.56, h: 1.44 }, area: [0.92, 0.55] },
-  'anchor': { label: 'Якорь', short: 'Якорь', icon: 'anchor', cost: { wood: 250 }, box: { x: [-1.5, 1.1], z: 0.9, h: 1.77 }, area: [1.51, 0.7] },
-  'cannon': { label: 'Пушка', short: 'Пушка', icon: 'cannon', cost: { wood: 100, metal: 200 }, box: { x: [-0.78, 1.32], z: 0.63, h: 1.26 }, area: [0.75, 0.57] },
-  'plank': { label: 'Доска', short: 'Доска', icon: 'plank', cost: { wood: 100 }, box: { x: [-0.23, 2.82], z: 0.53, h: 0.44 }, area: [0.26, 0.48] },
-  'small-ramp': { label: 'Трап', short: 'Трап', icon: 'small_ramp', cost: { wood: 250, rope: 2 }, box: { x: [-1.17, 7.9], z: 1.49, h: 2.86 }, area: [1.05, 1.05] },
-  'workbench1': { label: 'Верстак 1 уровня', short: 'Верстак 1', icon: 'workbench1', cost: { wood: 500, metal: 100 }, box: { x: [-0.49, 0.45], z: 0.82, h: 2.24 }, area: [0.39, 0.76] },
-  'workbench2': { label: 'Верстак 2 уровня', short: 'Верстак 2', icon: 'workbench2', cost: { metal: 500, hqm: 20, bpbasic: 5 }, box: { x: [-0.43, 0.53], z: 0.89, h: 2.05 }, area: [0.39, 0.76] },
-  'workbench3': { label: 'Верстак 3 уровня', short: 'Верстак 3', icon: 'workbench3', cost: { metal: 1000, hqm: 100, bpadvanced: 5 }, box: { x: [-0.47, 0.55], z: 1.13, h: 2.04 }, area: [0.39, 0.76] },
-  'repair-bench': { label: 'Ремонтный верстак', short: 'Ремонт', icon: 'box.repair.bench', cost: { metal: 125 }, box: { x: [-0.54, 0.61], z: 1.06, h: 1.27 }, area: [0.52, 1.03] },
-  'research-table': { label: 'Стол исследований', short: 'Исследования', icon: 'research.table', cost: { metal: 200, scrap: 20 }, box: { x: [-0.49, 0.52], z: 0.96, h: 1.79 }, area: [0.48, 0.94] },
-  'mixing-table': { label: 'Смесительный стол', short: 'Смеситель', icon: 'mixingtable', cost: { metal: 200, stone: 100 }, box: { x: [-0.47, 0.47], z: 1.39, h: 1.78 }, area: [0.45, 1.38] },
-  'large-wood-box': { label: 'Большой деревянный ящик', short: 'Ящик', icon: 'box.wooden.large', cost: { wood: 250, metal: 50 }, box: { x: [-0.53, 0.53], z: 0.94, h: 0.79 }, area: [0.22, 0.22] },
-  'small-wood-box': { label: 'Маленький деревянный ящик', short: 'Мал. ящик', icon: 'box.wooden', cost: { wood: 100 }, box: { x: [-0.37, 0.37], z: 0.48, h: 0.56 }, area: [0.05, 0.2] },
-  'storage-barrel-vertical': { label: 'Бочка для хранения', short: 'Бочка', icon: 'storage_barrel_b', cost: { wood: 300, metal: 75 }, box: { x: [-0.52, 0.49], z: 0.53, h: 1.35 }, area: [0.22, 0.22] },
-  'storage-barrel-horizontal': { label: 'Лежачая бочка для хранения', short: 'Леж. бочка', icon: 'storage_barrel_c', cost: { wood: 300, metal: 75 }, box: { x: [-0.49, 0.55], z: 0.67, h: 1.02 }, area: [0.22, 0.22] },
-  'shelves': { label: 'Полки', short: 'Полки', icon: 'shelves', cost: { metal: 50 }, box: { x: [-0.68, 0.68], z: 1.38, h: 2.8 }, area: [0.41, 1.28] },
-  'locker': { label: 'Шкафчик', short: 'Шкафчик', icon: 'locker', cost: { metal: 100, wood: 50 }, box: { x: [-0.36, 0.36], z: 0.9, h: 2.24 }, area: [0.45, 1.0] },
-  'fridge': { label: 'Большой холодильник', short: 'Холодильник', icon: 'fridge', cost: { metal: 150 }, box: { x: [-0.48, 0.58], z: 0.49, h: 2 }, area: [0.53, 0.54] },
-  'mini-fridge': { label: 'Малый холодильник', short: 'Мини-холод.', icon: 'minifridge', cost: { metal: 50 }, box: { x: [-0.4, 0.44], z: 0.46, h: 1.08 }, area: [0.34, 0.37] },
-  'water-barrel': { label: 'Бочка для воды', short: 'Вода', icon: 'water.barrel', cost: { wood: 250, tarp: 1 }, box: { x: [-0.66, 0.63], z: 0.89, h: 2.12 }, area: [0.53, 0.68] },
-  'furnace': { label: 'Печь', short: 'Печь', icon: 'furnace', cost: { stone: 200, wood: 100, lgf: 50 }, box: { x: [-0.5, 0.53], z: 0.51, h: 1.6 }, area: [0.34, 0.33] },
-  'small-oil-refinery': { label: 'Малый нефтеперегонный завод', short: 'Перегонка', icon: 'small.oil.refinery', cost: { wood: 200, metal: 500, lgf: 250 }, box: { x: [-1.29, 1.29], z: 1.29, h: 2.56 }, area: [0.05, 0.05] },
-  'bbq': { label: 'Барбекю', short: 'Барбекю', icon: 'bbq', cost: { metal: 40, wood: 100 }, box: { x: [-0.52, 0.58], z: 0.48, h: 1.49 }, area: [0.55, 0.39] },
-  'small-generator': { label: 'Малый генератор', short: 'Генератор', icon: 'electric.fuelgenerator.small', cost: { hqm: 5, gears: 2 }, box: { x: [-0.53, 0.41], z: 0.42, h: 0.7 }, area: [0.48, 0.35] },
-  'small-battery': { label: 'Малый аккумулятор', short: 'Мал. аккум.', icon: 'electric.battery.rechargable.small', cost: { hqm: 5 }, box: { x: [-0.22, 0.22], z: 0.17, h: 0.34 }, area: [0.25, 0.18] },
-  'medium-battery': { label: 'Средний аккумулятор', short: 'Ср. аккум.', icon: 'electric.battery.rechargable.medium', cost: { hqm: 5, techparts: 1 }, box: { x: [-0.37, 0.37], z: 0.63, h: 1.46 }, area: [0.35, 0.36] },
-  'large-solar-panel': { label: 'Большая солнечная панель', short: 'Солн. панель', icon: 'electric.solarpanel.large', cost: { hqm: 5, techparts: 1 }, box: { x: [-1.01, 1], z: 0.47, h: 0.59 }, area: [0.93, 0.48] },
-  'lantern': { label: 'Фонарь', short: 'Фонарь', icon: 'lantern', cost: { metal: 25, lgf: 15 }, box: { x: [-0.14, 0.14], z: 0.14, h: 0.48 }, area: [0.05, 0.05] },
-  'sleeping-bag': { label: 'Спальный мешок', short: 'Спальник', icon: 'sleepingbag', cost: { cloth: 30 }, box: { x: [-0.75, 1.07], z: 0.53, h: 0.32 }, area: [1.0, 0.49] },
-  'bed': { label: 'Кровать', short: 'Кровать', icon: 'bed', cost: { cloth: 60, metal: 100, sewingkit: 2 }, box: { x: [-0.74, 0.74], z: 1.19, h: 0.89 }, area: [0.6, 1.14] },
-  'small-planter': { label: 'Малая грядка', short: 'Мал. грядка', icon: 'planter.small', cost: { wood: 100, tarp: 1 }, box: { x: [-0.55, 0.55], z: 1.62, h: 0.68 }, area: [0.44, 1.3] },
-  'large-planter': { label: 'Большая грядка', short: 'Бол. грядка', icon: 'planter.large', cost: { wood: 200, tarp: 2 }, box: { x: [-1.38, 1.38], z: 1.41, h: 0.56 }, area: [1.1, 1.13] },
-  'triangle-planter': { label: 'Треугольная грядка', short: 'Тр. грядка', icon: 'planter.triangle', cost: { wood: 150, tarp: 1 }, box: { x: [-1.25, 1.25], z: 1.63, h: 0.53 }, area: [1, 1.3] },
-  'composter': { label: 'Компостер', short: 'Компостер', icon: 'composter', cost: { tarp: 2, wood: 200 }, box: { x: [-0.6, 0.6], z: 0.6, h: 1.63 }, area: [0.48, 0.48] },
-  'sprinkler': { label: 'Разбрызгиватель', short: 'Разбрызг.', icon: 'electric.sprinkler', cost: { metal: 75 }, box: { x: [-0.25, 0.25], z: 0.25, h: 0.44 }, area: [0.2, 0.2], hangs: true },
-  'ceiling-light': { label: 'Потолочная лампа', short: 'Потол. лампа', icon: 'ceilinglight', cost: { metal: 50 }, box: { x: [-0.5, 0.5], z: 0.5, h: 0.7, y: -0.7 }, area: [0.4, 0.4], mount: 'ceiling' },
-  'electric-heater': { label: 'Электрообогреватель', short: 'Обогрев.', icon: 'electric.heater', cost: { metal: 200 }, box: { x: [0, 0.21], z: 0.56, h: 0.55, y: -0.27 }, area: [0.08, 0.45], mount: 'wall' },
-  'water-pump': { label: 'Водяной насос', short: 'Насос', icon: 'waterpump', cost: { wood: 250, metal: 200, gears: 1 }, box: { x: [-0.36, 0.36], z: 0.63, h: 0.75 }, area: [0.29, 0.5] },
-  'water-purifier': { label: 'Водоочиститель', short: 'Очиститель', icon: 'water.purifier', cost: { propane: 1, metal: 15, cloth: 10 }, box: { x: [-0.41, 0.41], z: 0.81, h: 1.08 }, area: [0.33, 0.64] },
-  'powered-water-purifier': { label: 'Электрический водоочиститель', short: 'Эл. очист.', icon: 'powered.water.purifier', cost: { metal: 300, cloth: 20, wood: 100 }, box: { x: [-0.9, 1.02], z: 1.18, h: 2 }, area: [0.77, 0.95] },
-  'small-water-catcher': { label: 'Малый водосборник', short: 'Мал. сборник', icon: 'water.catcher.small', cost: { wood: 100, metal: 50, tarp: 1 }, box: { x: [-1.19, 1.18], z: 1.14, h: 2.67 }, area: [0.94, 0.91] },
-  'large-water-catcher': { label: 'Большой водосборник', short: 'Бол. сборник', icon: 'water.catcher.large', cost: { wood: 500, metal: 200, tarp: 2 }, box: { x: [-2.83, 2.83], z: 2.73, h: 4.17, y: -0.09 }, area: [2.26, 2.19] },
-  'fluid-splitter': { label: 'Разветвитель жидкости', short: 'Развет. воды', icon: 'fluid.splitter', cost: { metal: 75 }, box: { x: [0.02, 0.16], z: 0.21, h: 0.24 }, area: [0.06, 0.17], mount: 'wall' },
-  'fluid-combiner': { label: 'Объединитель жидкости', short: 'Объед. воды', icon: 'fluid.combiner', cost: { metal: 75 }, box: { x: [0.02, 0.16], z: 0.21, h: 0.24 }, area: [0.06, 0.17], mount: 'wall' },
-  'fluid-switch': { label: 'Переключатель жидкости и насос', short: 'Перекл. воды', icon: 'fluid.switch', cost: { metal: 150 }, box: { x: [-0.09, 0.09], z: 0.17, h: 0.4, y: -0.2 }, area: [0.07, 0.14], mount: 'wall' },
-  'wind-turbine': { label: 'Ветрогенератор', short: 'Ветряк', icon: 'generator.wind.scrap', cost: { wood: 500, hqm: 10, gears: 3, sheetmetal: 3 }, box: { x: [-1.52, 1.52], z: 1.59, h: 9.87 }, area: [1.22, 1.27] },
-  'large-battery': { label: 'Большой аккумулятор', short: 'Бол. аккум.', icon: 'electric.battery.rechargable.large', cost: { hqm: 10, techparts: 2 }, box: { x: [-0.61, 0.76], z: 0.5, h: 2.26 }, area: [0.55, 0.4] },
-  'splitter': { label: 'Разветвитель', short: 'Разветвит.', icon: 'electric.splitter', cost: { metal: 100 }, box: { x: [-0.01, 0.19], z: 0.2, h: 0.62, y: -0.32 }, area: [0.08, 0.16], mount: 'wall' },
-  'root-combiner': { label: 'Корневой объединитель', short: 'Объединит.', icon: 'electrical.combiner', cost: { metal: 75 }, box: { x: [0, 0.11], z: 0.07, h: 0.26, y: -0.13 }, area: [0.05, 0.06], mount: 'wall' },
-  'branch': { label: 'Ответвитель', short: 'Ответвит.', icon: 'electrical.branch', cost: { metal: 75 }, box: { x: [0, 0.11], z: 0.07, h: 0.26, y: -0.13 }, area: [0.05, 0.06], mount: 'wall' },
-  'blocker': { label: 'Блокиратор', short: 'Блокиратор', icon: 'electric.blocker', cost: { metal: 75 }, box: { x: [0, 0.11], z: 0.07, h: 0.26, y: -0.13 }, area: [0.05, 0.06], mount: 'wall' },
-  'switch': { label: 'Выключатель', short: 'Выключатель', icon: 'electric.switch', cost: { metal: 100 }, box: { x: [0, 0.18], z: 0.17, h: 0.48, y: -0.24 }, area: [0.07, 0.14], mount: 'wall' },
-  'smart-switch': { label: 'Умный выключатель', short: 'Умн. выкл.', icon: 'smart.switch', cost: { hqm: 3, techparts: 1 }, box: { x: [0, 0.18], z: 0.17, h: 0.44, y: -0.26 }, area: [0.07, 0.14], mount: 'wall' },
-  'button': { label: 'Кнопка', short: 'Кнопка', icon: 'electric.button', cost: { metal: 75 }, box: { x: [-0.09, 0.09], z: 0.2, h: 0.4, y: -0.2 }, area: [0.07, 0.16], mount: 'wall' },
-  'timer': { label: 'Таймер', short: 'Таймер', icon: 'electric.timer', cost: { metal: 75 }, box: { x: [-0.02, 0.14], z: 0.15, h: 0.48, y: -0.24 }, area: [0.06, 0.12], mount: 'wall' },
-  'and-switch': { label: 'Логическое И', short: 'И', icon: 'electric.andswitch', cost: { metal: 100 }, box: { x: [-0.02, 0.14], z: 0.15, h: 0.48, y: -0.24 }, area: [0.06, 0.12], mount: 'wall' },
-  'or-switch': { label: 'Логическое ИЛИ', short: 'ИЛИ', icon: 'electric.orswitch', cost: { metal: 100 }, box: { x: [-0.02, 0.14], z: 0.15, h: 0.48, y: -0.24 }, area: [0.06, 0.12], mount: 'wall' },
-  'xor-switch': { label: 'Исключающее ИЛИ', short: 'XOR', icon: 'electric.xorswitch', cost: { metal: 100 }, box: { x: [-0.02, 0.14], z: 0.15, h: 0.48, y: -0.24 }, area: [0.06, 0.12], mount: 'wall' },
-  'counter': { label: 'Счётчик', short: 'Счётчик', icon: 'electric.counter', cost: { metal: 75 }, box: { x: [-0.09, 0.09], z: 0.1, h: 0.26 }, area: [0.07, 0.08], mount: 'wall' },
-  'memory-cell': { label: 'Ячейка памяти', short: 'Память', icon: 'electrical.memorycell', cost: { metal: 75 }, box: { x: [0, 0.11], z: 0.07, h: 0.26, y: -0.13 }, area: [0.05, 0.06], mount: 'wall' },
-  'random-switch': { label: 'Случайный переключатель', short: 'Случайн.', icon: 'electric.random.switch', cost: { metal: 75 }, box: { x: [0, 0.11], z: 0.07, h: 0.26, y: -0.13 }, area: [0.05, 0.06], mount: 'wall' },
-  'pressure-pad': { label: 'Нажимная плита', short: 'Плита', icon: 'electric.pressurepad', cost: { wood: 150, spring: 1, gears: 1 }, box: { x: [-0.49, 0.49], z: 0.49, h: 0.1, y: -0.05 }, area: [0.4, 0.4] },
-  'hbhf-sensor': { label: 'Датчик HBHF', short: 'HBHF', icon: 'electric.hbhfsensor', cost: { metal: 75 }, box: { x: [0, 0.26], z: 0.2, h: 0.4, y: -0.2 }, area: [0.1, 0.16], mount: 'wall' },
-  'simple-light': { label: 'Лампа', short: 'Лампа', icon: 'electric.simplelight', cost: { wood: 100, metal: 25 }, box: { x: [0, 0.53], z: 0.2, h: 0.38 }, area: [0.21, 0.16], mount: 'wall' },
-  'flasher-light': { label: 'Мигалка', short: 'Мигалка', icon: 'electric.flasherlight', cost: { metal: 120 }, box: { x: [-0.19, 0.19], z: 0.19, h: 0.5 }, area: [0.15, 0.15] },
-  'siren-light': { label: 'Сирена', short: 'Сирена', icon: 'electric.sirenlight', cost: { metal: 120 }, box: { x: [-0.22, 0.22], z: 0.22, h: 0.6 }, area: [0.18, 0.18] },
-  'auto-turret': { label: 'Автотурель', short: 'Турель', icon: 'autoturret', cost: { computer: 1, camera: 1, hqm: 25 }, box: { x: [-0.51, 0.76], z: 0.51, h: 1.12 }, area: [0.51, 0.41] },
-  'sam-site': { label: 'ПВО (SAM)', short: 'ПВО', icon: 'samsite', cost: { hqm: 50 }, box: { x: [-1.15, 0.96], z: 0.96, h: 3.27 }, area: [0.84, 0.77] },
-  'tesla-coil': { label: 'Катушка Теслы', short: 'Тесла', icon: 'electric.teslacoil', cost: { hqm: 3, techparts: 1 }, box: { x: [-0.2, 0.2], z: 0.2, h: 0.6 }, area: [0.16, 0.16] },
-  'igniter': { label: 'Воспламенитель', short: 'Воспламен.', icon: 'electric.igniter', cost: { metal: 75 }, box: { x: [-0.16, 0.16], z: 0.17, h: 0.18 }, area: [0.13, 0.14] },
-  'airship-balloon': { label: 'Воздушный шар', short: 'Шар', icon: 'hab', cost: {}, box: { x: [-7.18, 7.18], z: 7.18, h: 17.8, y: 1 }, area: [1.5, 1.5] },
-  'airship-engine': { label: 'Двигатель с пропеллером', short: 'Пропеллер', icon: 'smallengine', cost: { hqm: 5, gears: 2, lgf: 50 }, box: { x: [-0.95, 0.69], z: 0.9, h: 1.8 }, area: [0.67, 0.41] },
-  'electric-furnace': { label: 'Электропечь', short: 'Эл. печь', icon: 'electric.furnace', cost: { hqm: 5, metal: 200 }, box: { x: [-0.38, 0.37], z: 0.37, h: 1.2 }, area: [0.3, 0.3] },
+  'sail': { label: t('Парус'), short: t('Парус'), icon: 'sail', cost: { wood: 150, tarp: 1 }, box: { x: [-0.65, 0.65], z: 1.7, h: 6.25 }, area: [0.59, 0.59] },
+  'small-engine': { label: t('Лодочный мотор'), short: t('Мотор'), icon: 'smallengine', cost: { hqm: 5, gears: 2, lgf: 50 }, box: { x: [-0.69, 0.69], z: 0.42, h: 1.73 }, area: [0.67, 0.41] },
+  'steering-wheel': { label: t('Штурвал'), short: t('Штурвал'), icon: 'steeringwheel.boat', cost: { wood: 100 }, box: { x: [-0.36, 0.36], z: 0.56, h: 1.44 }, area: [0.92, 0.55] },
+  'anchor': { label: t('Якорь'), short: t('Якорь'), icon: 'anchor', cost: { wood: 250 }, box: { x: [-1.5, 1.1], z: 0.9, h: 1.77 }, area: [1.51, 0.7] },
+  'cannon': { label: t('Пушка'), short: t('Пушка'), icon: 'cannon', cost: { wood: 100, metal: 200 }, box: { x: [-0.78, 1.32], z: 0.63, h: 1.26 }, area: [0.75, 0.57] },
+  'plank': { label: t('Доска'), short: t('Доска'), icon: 'plank', cost: { wood: 100 }, box: { x: [-0.23, 2.82], z: 0.53, h: 0.44 }, area: [0.26, 0.48] },
+  'small-ramp': { label: t('Трап'), short: t('Трап'), icon: 'small_ramp', cost: { wood: 250, rope: 2 }, box: { x: [-1.17, 7.9], z: 1.49, h: 2.86 }, area: [1.05, 1.05] },
+  'workbench1': { label: t('Верстак 1 уровня'), short: t('Верстак 1'), icon: 'workbench1', cost: { wood: 500, metal: 100 }, box: { x: [-0.49, 0.45], z: 0.82, h: 2.24 }, area: [0.39, 0.76] },
+  'workbench2': { label: t('Верстак 2 уровня'), short: t('Верстак 2'), icon: 'workbench2', cost: { metal: 500, hqm: 20, bpbasic: 5 }, box: { x: [-0.43, 0.53], z: 0.89, h: 2.05 }, area: [0.39, 0.76] },
+  'workbench3': { label: t('Верстак 3 уровня'), short: t('Верстак 3'), icon: 'workbench3', cost: { metal: 1000, hqm: 100, bpadvanced: 5 }, box: { x: [-0.47, 0.55], z: 1.13, h: 2.04 }, area: [0.39, 0.76] },
+  'repair-bench': { label: t('Ремонтный верстак'), short: t('Ремонт'), icon: 'box.repair.bench', cost: { metal: 125 }, box: { x: [-0.54, 0.61], z: 1.06, h: 1.27 }, area: [0.52, 1.03] },
+  'research-table': { label: t('Стол исследований'), short: t('Исследования'), icon: 'research.table', cost: { metal: 200, scrap: 20 }, box: { x: [-0.49, 0.52], z: 0.96, h: 1.79 }, area: [0.48, 0.94] },
+  'mixing-table': { label: t('Смесительный стол'), short: t('Смеситель'), icon: 'mixingtable', cost: { metal: 200, stone: 100 }, box: { x: [-0.47, 0.47], z: 1.39, h: 1.78 }, area: [0.45, 1.38] },
+  'large-wood-box': { label: t('Большой деревянный ящик'), short: t('Ящик'), icon: 'box.wooden.large', cost: { wood: 250, metal: 50 }, box: { x: [-0.53, 0.53], z: 0.94, h: 0.79 }, area: [0.22, 0.22] },
+  'small-wood-box': { label: t('Маленький деревянный ящик'), short: t('Мал. ящик'), icon: 'box.wooden', cost: { wood: 100 }, box: { x: [-0.37, 0.37], z: 0.48, h: 0.56 }, area: [0.05, 0.2] },
+  'storage-barrel-vertical': { label: t('Бочка для хранения'), short: t('Бочка'), icon: 'storage_barrel_b', cost: { wood: 300, metal: 75 }, box: { x: [-0.52, 0.49], z: 0.53, h: 1.35 }, area: [0.22, 0.22] },
+  'storage-barrel-horizontal': { label: t('Лежачая бочка для хранения'), short: t('Леж. бочка'), icon: 'storage_barrel_c', cost: { wood: 300, metal: 75 }, box: { x: [-0.49, 0.55], z: 0.67, h: 1.02 }, area: [0.22, 0.22] },
+  'shelves': { label: t('Полки'), short: t('Полки'), icon: 'shelves', cost: { metal: 50 }, box: { x: [-0.68, 0.68], z: 1.38, h: 2.8 }, area: [0.41, 1.28] },
+  'locker': { label: t('Шкафчик'), short: t('Шкафчик'), icon: 'locker', cost: { metal: 100, wood: 50 }, box: { x: [-0.36, 0.36], z: 0.9, h: 2.24 }, area: [0.45, 1.0] },
+  'fridge': { label: t('Большой холодильник'), short: t('Холодильник'), icon: 'fridge', cost: { metal: 150 }, box: { x: [-0.48, 0.58], z: 0.49, h: 2 }, area: [0.53, 0.54] },
+  'mini-fridge': { label: t('Малый холодильник'), short: t('Мини-холод.'), icon: 'minifridge', cost: { metal: 50 }, box: { x: [-0.4, 0.44], z: 0.46, h: 1.08 }, area: [0.34, 0.37] },
+  'water-barrel': { label: t('Бочка для воды'), short: t('Вода'), icon: 'water.barrel', cost: { wood: 250, tarp: 1 }, box: { x: [-0.66, 0.63], z: 0.89, h: 2.12 }, area: [0.53, 0.68] },
+  'furnace': { label: t('Печь'), short: t('Печь'), icon: 'furnace', cost: { stone: 200, wood: 100, lgf: 50 }, box: { x: [-0.5, 0.53], z: 0.51, h: 1.6 }, area: [0.34, 0.33] },
+  'small-oil-refinery': { label: t('Малый нефтеперегонный завод'), short: t('Перегонка'), icon: 'small.oil.refinery', cost: { wood: 200, metal: 500, lgf: 250 }, box: { x: [-1.29, 1.29], z: 1.29, h: 2.56 }, area: [0.05, 0.05] },
+  'bbq': { label: t('Барбекю'), short: t('Барбекю'), icon: 'bbq', cost: { metal: 40, wood: 100 }, box: { x: [-0.52, 0.58], z: 0.48, h: 1.49 }, area: [0.55, 0.39] },
+  'small-generator': { label: t('Малый генератор'), short: t('Генератор'), icon: 'electric.fuelgenerator.small', cost: { hqm: 5, gears: 2 }, box: { x: [-0.53, 0.41], z: 0.42, h: 0.7 }, area: [0.48, 0.35] },
+  'small-battery': { label: t('Малый аккумулятор'), short: t('Мал. аккум.'), icon: 'electric.battery.rechargable.small', cost: { hqm: 5 }, box: { x: [-0.22, 0.22], z: 0.17, h: 0.34 }, area: [0.25, 0.18] },
+  'medium-battery': { label: t('Средний аккумулятор'), short: t('Ср. аккум.'), icon: 'electric.battery.rechargable.medium', cost: { hqm: 5, techparts: 1 }, box: { x: [-0.37, 0.37], z: 0.63, h: 1.46 }, area: [0.35, 0.36] },
+  'large-solar-panel': { label: t('Большая солнечная панель'), short: t('Солн. панель'), icon: 'electric.solarpanel.large', cost: { hqm: 5, techparts: 1 }, box: { x: [-1.01, 1], z: 0.47, h: 0.59 }, area: [0.93, 0.48] },
+  'lantern': { label: t('Фонарь'), short: t('Фонарь'), icon: 'lantern', cost: { metal: 25, lgf: 15 }, box: { x: [-0.14, 0.14], z: 0.14, h: 0.48 }, area: [0.05, 0.05] },
+  'sleeping-bag': { label: t('Спальный мешок'), short: t('Спальник'), icon: 'sleepingbag', cost: { cloth: 30 }, box: { x: [-0.75, 1.07], z: 0.53, h: 0.32 }, area: [1.0, 0.49] },
+  'bed': { label: t('Кровать'), short: t('Кровать'), icon: 'bed', cost: { cloth: 60, metal: 100, sewingkit: 2 }, box: { x: [-0.74, 0.74], z: 1.19, h: 0.89 }, area: [0.6, 1.14] },
+  'small-planter': { label: t('Малая грядка'), short: t('Мал. грядка'), icon: 'planter.small', cost: { wood: 100, tarp: 1 }, box: { x: [-0.55, 0.55], z: 1.62, h: 0.68 }, area: [0.44, 1.3] },
+  'large-planter': { label: t('Большая грядка'), short: t('Бол. грядка'), icon: 'planter.large', cost: { wood: 200, tarp: 2 }, box: { x: [-1.38, 1.38], z: 1.41, h: 0.56 }, area: [1.1, 1.13] },
+  'triangle-planter': { label: t('Треугольная грядка'), short: t('Тр. грядка'), icon: 'planter.triangle', cost: { wood: 150, tarp: 1 }, box: { x: [-1.25, 1.25], z: 1.63, h: 0.53 }, area: [1, 1.3] },
+  'composter': { label: t('Компостер'), short: t('Компостер'), icon: 'composter', cost: { tarp: 2, wood: 200 }, box: { x: [-0.6, 0.6], z: 0.6, h: 1.63 }, area: [0.48, 0.48] },
+  'sprinkler': { label: t('Разбрызгиватель'), short: t('Разбрызг.'), icon: 'electric.sprinkler', cost: { metal: 75 }, box: { x: [-0.25, 0.25], z: 0.25, h: 0.44 }, area: [0.2, 0.2], hangs: true },
+  'ceiling-light': { label: t('Потолочная лампа'), short: t('Потол. лампа'), icon: 'ceilinglight', cost: { metal: 50 }, box: { x: [-0.5, 0.5], z: 0.5, h: 0.7, y: -0.7 }, area: [0.4, 0.4], mount: 'ceiling' },
+  'electric-heater': { label: t('Электрообогреватель'), short: t('Обогрев.'), icon: 'electric.heater', cost: { metal: 200 }, box: { x: [0, 0.21], z: 0.56, h: 0.55, y: -0.27 }, area: [0.08, 0.45], mount: 'wall' },
+  'water-pump': { label: t('Водяной насос'), short: t('Насос'), icon: 'waterpump', cost: { wood: 250, metal: 200, gears: 1 }, box: { x: [-0.36, 0.36], z: 0.63, h: 0.75 }, area: [0.29, 0.5] },
+  'water-purifier': { label: t('Водоочиститель'), short: t('Очиститель'), icon: 'water.purifier', cost: { propane: 1, metal: 15, cloth: 10 }, box: { x: [-0.41, 0.41], z: 0.81, h: 1.08 }, area: [0.33, 0.64] },
+  'powered-water-purifier': { label: t('Электрический водоочиститель'), short: t('Эл. очист.'), icon: 'powered.water.purifier', cost: { metal: 300, cloth: 20, wood: 100 }, box: { x: [-0.9, 1.02], z: 1.18, h: 2 }, area: [0.77, 0.95] },
+  'small-water-catcher': { label: t('Малый водосборник'), short: t('Мал. сборник'), icon: 'water.catcher.small', cost: { wood: 100, metal: 50, tarp: 1 }, box: { x: [-1.19, 1.18], z: 1.14, h: 2.67 }, area: [0.94, 0.91] },
+  'large-water-catcher': { label: t('Большой водосборник'), short: t('Бол. сборник'), icon: 'water.catcher.large', cost: { wood: 500, metal: 200, tarp: 2 }, box: { x: [-2.83, 2.83], z: 2.73, h: 4.17, y: -0.09 }, area: [2.26, 2.19] },
+  'fluid-splitter': { label: t('Разветвитель жидкости'), short: t('Развет. воды'), icon: 'fluid.splitter', cost: { metal: 75 }, box: { x: [0.02, 0.16], z: 0.21, h: 0.24 }, area: [0.06, 0.17], mount: 'wall' },
+  'fluid-combiner': { label: t('Объединитель жидкости'), short: t('Объед. воды'), icon: 'fluid.combiner', cost: { metal: 75 }, box: { x: [0.02, 0.16], z: 0.21, h: 0.24 }, area: [0.06, 0.17], mount: 'wall' },
+  'fluid-switch': { label: t('Переключатель жидкости и насос'), short: t('Перекл. воды'), icon: 'fluid.switch', cost: { metal: 150 }, box: { x: [-0.09, 0.09], z: 0.17, h: 0.4, y: -0.2 }, area: [0.07, 0.14], mount: 'wall' },
+  'wind-turbine': { label: t('Ветрогенератор'), short: t('Ветряк'), icon: 'generator.wind.scrap', cost: { wood: 500, hqm: 10, gears: 3, sheetmetal: 3 }, box: { x: [-1.52, 1.52], z: 1.59, h: 9.87 }, area: [1.22, 1.27] },
+  'large-battery': { label: t('Большой аккумулятор'), short: t('Бол. аккум.'), icon: 'electric.battery.rechargable.large', cost: { hqm: 10, techparts: 2 }, box: { x: [-0.61, 0.76], z: 0.5, h: 2.26 }, area: [0.55, 0.4] },
+  'splitter': { label: t('Разветвитель'), short: t('Разветвит.'), icon: 'electric.splitter', cost: { metal: 100 }, box: { x: [-0.01, 0.19], z: 0.2, h: 0.62, y: -0.32 }, area: [0.08, 0.16], mount: 'wall' },
+  'root-combiner': { label: t('Корневой объединитель'), short: t('Объединит.'), icon: 'electrical.combiner', cost: { metal: 75 }, box: { x: [0, 0.11], z: 0.07, h: 0.26, y: -0.13 }, area: [0.05, 0.06], mount: 'wall' },
+  'branch': { label: t('Ответвитель'), short: t('Ответвит.'), icon: 'electrical.branch', cost: { metal: 75 }, box: { x: [0, 0.11], z: 0.07, h: 0.26, y: -0.13 }, area: [0.05, 0.06], mount: 'wall' },
+  'blocker': { label: t('Блокиратор'), short: t('Блокиратор'), icon: 'electric.blocker', cost: { metal: 75 }, box: { x: [0, 0.11], z: 0.07, h: 0.26, y: -0.13 }, area: [0.05, 0.06], mount: 'wall' },
+  'switch': { label: t('Выключатель'), short: t('Выключатель'), icon: 'electric.switch', cost: { metal: 100 }, box: { x: [0, 0.18], z: 0.17, h: 0.48, y: -0.24 }, area: [0.07, 0.14], mount: 'wall' },
+  'smart-switch': { label: t('Умный выключатель'), short: t('Умн. выкл.'), icon: 'smart.switch', cost: { hqm: 3, techparts: 1 }, box: { x: [0, 0.18], z: 0.17, h: 0.44, y: -0.26 }, area: [0.07, 0.14], mount: 'wall' },
+  'button': { label: t('Кнопка'), short: t('Кнопка'), icon: 'electric.button', cost: { metal: 75 }, box: { x: [-0.09, 0.09], z: 0.2, h: 0.4, y: -0.2 }, area: [0.07, 0.16], mount: 'wall' },
+  'timer': { label: t('Таймер'), short: t('Таймер'), icon: 'electric.timer', cost: { metal: 75 }, box: { x: [-0.02, 0.14], z: 0.15, h: 0.48, y: -0.24 }, area: [0.06, 0.12], mount: 'wall' },
+  'and-switch': { label: t('Логическое И'), short: t('И'), icon: 'electric.andswitch', cost: { metal: 100 }, box: { x: [-0.02, 0.14], z: 0.15, h: 0.48, y: -0.24 }, area: [0.06, 0.12], mount: 'wall' },
+  'or-switch': { label: t('Логическое ИЛИ'), short: t('ИЛИ'), icon: 'electric.orswitch', cost: { metal: 100 }, box: { x: [-0.02, 0.14], z: 0.15, h: 0.48, y: -0.24 }, area: [0.06, 0.12], mount: 'wall' },
+  'xor-switch': { label: t('Исключающее ИЛИ'), short: 'XOR', icon: 'electric.xorswitch', cost: { metal: 100 }, box: { x: [-0.02, 0.14], z: 0.15, h: 0.48, y: -0.24 }, area: [0.06, 0.12], mount: 'wall' },
+  'counter': { label: t('Счётчик'), short: t('Счётчик'), icon: 'electric.counter', cost: { metal: 75 }, box: { x: [-0.09, 0.09], z: 0.1, h: 0.26 }, area: [0.07, 0.08], mount: 'wall' },
+  'memory-cell': { label: t('Ячейка памяти'), short: t('Память'), icon: 'electrical.memorycell', cost: { metal: 75 }, box: { x: [0, 0.11], z: 0.07, h: 0.26, y: -0.13 }, area: [0.05, 0.06], mount: 'wall' },
+  'random-switch': { label: t('Случайный переключатель'), short: t('Случайн.'), icon: 'electric.random.switch', cost: { metal: 75 }, box: { x: [0, 0.11], z: 0.07, h: 0.26, y: -0.13 }, area: [0.05, 0.06], mount: 'wall' },
+  'pressure-pad': { label: t('Нажимная плита'), short: t('Плита'), icon: 'electric.pressurepad', cost: { wood: 150, spring: 1, gears: 1 }, box: { x: [-0.49, 0.49], z: 0.49, h: 0.1, y: -0.05 }, area: [0.4, 0.4] },
+  'hbhf-sensor': { label: t('Датчик HBHF'), short: 'HBHF', icon: 'electric.hbhfsensor', cost: { metal: 75 }, box: { x: [0, 0.26], z: 0.2, h: 0.4, y: -0.2 }, area: [0.1, 0.16], mount: 'wall' },
+  'simple-light': { label: t('Лампа'), short: t('Лампа'), icon: 'electric.simplelight', cost: { wood: 100, metal: 25 }, box: { x: [0, 0.53], z: 0.2, h: 0.38 }, area: [0.21, 0.16], mount: 'wall' },
+  'flasher-light': { label: t('Мигалка'), short: t('Мигалка'), icon: 'electric.flasherlight', cost: { metal: 120 }, box: { x: [-0.19, 0.19], z: 0.19, h: 0.5 }, area: [0.15, 0.15] },
+  'siren-light': { label: t('Сирена'), short: t('Сирена'), icon: 'electric.sirenlight', cost: { metal: 120 }, box: { x: [-0.22, 0.22], z: 0.22, h: 0.6 }, area: [0.18, 0.18] },
+  'auto-turret': { label: t('Автотурель'), short: t('Турель'), icon: 'autoturret', cost: { computer: 1, camera: 1, hqm: 25 }, box: { x: [-0.51, 0.76], z: 0.51, h: 1.12 }, area: [0.51, 0.41] },
+  'sam-site': { label: t('ПВО (SAM)'), short: t('ПВО'), icon: 'samsite', cost: { hqm: 50 }, box: { x: [-1.15, 0.96], z: 0.96, h: 3.27 }, area: [0.84, 0.77] },
+  'tesla-coil': { label: t('Катушка Теслы'), short: t('Тесла'), icon: 'electric.teslacoil', cost: { hqm: 3, techparts: 1 }, box: { x: [-0.2, 0.2], z: 0.2, h: 0.6 }, area: [0.16, 0.16] },
+  'igniter': { label: t('Воспламенитель'), short: t('Воспламен.'), icon: 'electric.igniter', cost: { metal: 75 }, box: { x: [-0.16, 0.16], z: 0.17, h: 0.18 }, area: [0.13, 0.14] },
+  'airship-balloon': { label: t('Воздушный шар'), short: t('Шар'), icon: 'hab', cost: {}, box: { x: [-7.18, 7.18], z: 7.18, h: 17.8, y: 1 }, area: [1.5, 1.5] },
+  'airship-engine': { label: t('Двигатель с пропеллером'), short: t('Пропеллер'), icon: 'smallengine', cost: { hqm: 5, gears: 2, lgf: 50 }, box: { x: [-0.95, 0.69], z: 0.9, h: 1.8 }, area: [0.67, 0.41] },
+  'electric-furnace': { label: t('Электропечь'), short: t('Эл. печь'), icon: 'electric.furnace', cost: { hqm: 5, metal: 200 }, box: { x: [-0.38, 0.37], z: 0.37, h: 1.2 }, area: [0.3, 0.3] },
 };
 
 export const DECK_GROUPS: { group: string; kinds: DeployableKind[] }[] = [
-  { group: 'Ход', kinds: ['sail', 'small-engine', 'steering-wheel', 'anchor', 'cannon', 'plank', 'small-ramp'] },
-  { group: 'Верстаки', kinds: ['workbench1', 'workbench2', 'workbench3', 'repair-bench', 'research-table', 'mixing-table'] },
-  { group: 'Хранение', kinds: ['large-wood-box', 'small-wood-box', 'storage-barrel-vertical', 'storage-barrel-horizontal', 'shelves', 'locker', 'fridge', 'mini-fridge'] },
-  { group: 'Печи', kinds: ['furnace', 'small-oil-refinery', 'bbq'] },
-  { group: 'Ферма', kinds: ['small-planter', 'large-planter', 'triangle-planter', 'composter', 'sprinkler', 'ceiling-light', 'electric-heater'] },
-  { group: 'Вода', kinds: ['water-pump', 'water-barrel', 'small-water-catcher', 'large-water-catcher', 'water-purifier', 'powered-water-purifier', 'fluid-splitter', 'fluid-combiner', 'fluid-switch'] },
-  { group: 'Энергия', kinds: ['wind-turbine', 'large-solar-panel', 'small-generator', 'small-battery', 'medium-battery', 'large-battery'] },
-  { group: 'Логика', kinds: ['splitter', 'root-combiner', 'branch', 'blocker', 'switch', 'smart-switch', 'button', 'timer', 'and-switch', 'or-switch', 'xor-switch', 'counter', 'memory-cell', 'random-switch', 'pressure-pad', 'hbhf-sensor'] },
-  { group: 'Свет и защита', kinds: ['simple-light', 'flasher-light', 'siren-light', 'lantern', 'auto-turret', 'sam-site', 'tesla-coil', 'igniter', 'electric-furnace'] },
-  { group: 'Сон', kinds: ['sleeping-bag', 'bed'] },
-  { group: 'Двери', kinds: ['wooden-door', 'sheet-metal-door', 'armored-door'] },
-  { group: 'Окна', kinds: ['strengthened-glass-window', 'reinforced-glass-window', 'metal-window-bars', 'metal-embrasure'] },
-  { group: 'Люки', kinds: ['ladder-hatch', 'triangle-ladder-hatch'] },
+  { group: t('Ход'), kinds: ['sail', 'small-engine', 'steering-wheel', 'anchor', 'cannon', 'plank', 'small-ramp'] },
+  { group: t('Верстаки'), kinds: ['workbench1', 'workbench2', 'workbench3', 'repair-bench', 'research-table', 'mixing-table'] },
+  { group: t('Хранение'), kinds: ['large-wood-box', 'small-wood-box', 'storage-barrel-vertical', 'storage-barrel-horizontal', 'shelves', 'locker', 'fridge', 'mini-fridge'] },
+  { group: t('Печи'), kinds: ['furnace', 'small-oil-refinery', 'bbq'] },
+  { group: t('Ферма'), kinds: ['small-planter', 'large-planter', 'triangle-planter', 'composter', 'sprinkler', 'ceiling-light', 'electric-heater'] },
+  { group: t('Вода'), kinds: ['water-pump', 'water-barrel', 'small-water-catcher', 'large-water-catcher', 'water-purifier', 'powered-water-purifier', 'fluid-splitter', 'fluid-combiner', 'fluid-switch'] },
+  { group: t('Энергия'), kinds: ['wind-turbine', 'large-solar-panel', 'small-generator', 'small-battery', 'medium-battery', 'large-battery'] },
+  { group: t('Логика'), kinds: ['splitter', 'root-combiner', 'branch', 'blocker', 'switch', 'smart-switch', 'button', 'timer', 'and-switch', 'or-switch', 'xor-switch', 'counter', 'memory-cell', 'random-switch', 'pressure-pad', 'hbhf-sensor'] },
+  { group: t('Свет и защита'), kinds: ['simple-light', 'flasher-light', 'siren-light', 'lantern', 'auto-turret', 'sam-site', 'tesla-coil', 'igniter', 'electric-furnace'] },
+  { group: t('Сон'), kinds: ['sleeping-bag', 'bed'] },
+  { group: t('Двери'), kinds: ['wooden-door', 'sheet-metal-door', 'armored-door'] },
+  { group: t('Окна'), kinds: ['strengthened-glass-window', 'reinforced-glass-window', 'metal-window-bars', 'metal-embrasure'] },
+  { group: t('Люки'), kinds: ['ladder-hatch', 'triangle-ladder-hatch'] },
 ];
 
 export const BOAT_DEPLOY_PLAN: { group: string; kinds: DeployableKind[] }[] = [DECK_GROUPS[0]];
@@ -136,10 +137,10 @@ export const BOAT_ONLY: DeployableKind[] = [...DECK_GROUPS[0].kinds, ...AIRSHIP_
 export const FURNITURE_GROUPS = DECK_GROUPS.filter(g => g.kinds.every(k => k in DECK) && g !== DECK_GROUPS[0]);
 
 export const HOUSE_DEPLOY_GROUPS: { group: string; kinds: DeployableKind[] }[] = [
-  { group: 'Двери', kinds: ['wooden-door', 'sheet-metal-door', 'armored-door', 'wooden-double-door', 'sheet-metal-double-door', 'armored-double-door', 'garage-door'] },
-  { group: 'Окна', kinds: ['strengthened-glass-window', 'reinforced-glass-window', 'metal-window-bars', 'metal-embrasure'] },
-  { group: 'Люки', kinds: ['ladder-hatch', 'triangle-ladder-hatch', 'armored-ladder-hatch', 'armored-triangle-ladder-hatch'] },
-  { group: 'Шкаф', kinds: ['tool-cupboard', 'drop-box'] },
+  { group: t('Двери'), kinds: ['wooden-door', 'sheet-metal-door', 'armored-door', 'wooden-double-door', 'sheet-metal-double-door', 'armored-double-door', 'garage-door'] },
+  { group: t('Окна'), kinds: ['strengthened-glass-window', 'reinforced-glass-window', 'metal-window-bars', 'metal-embrasure'] },
+  { group: t('Люки'), kinds: ['ladder-hatch', 'triangle-ladder-hatch', 'armored-ladder-hatch', 'armored-triangle-ladder-hatch'] },
+  { group: t('Шкаф'), kinds: ['tool-cupboard', 'drop-box'] },
   ...FURNITURE_GROUPS,
 ];
 
@@ -559,10 +560,10 @@ export function blockedSails(resolved: Resolved): Map<string, SailBlock> {
   return out;
 }
 
-const named = (id: string | null) => (id === '__ghost__' ? 'новый объект' : `«${id}»`);
+const named = (id: string | null) => (id === '__ghost__' ? t('новый объект') : `«${id}»`);
 
 export function describeBlock(b: SailBlock): string {
-  return b.roof ? `под крышей или полом ${named(b.by)}` : `сзади ближе ${SAIL_CHECK_DISTANCE} м стоит ${named(b.by)}`;
+  return b.roof ? t('под крышей или полом {by}', { by: named(b.by) }) : t('сзади ближе {d} м стоит {by}', { d: SAIL_CHECK_DISTANCE, by: named(b.by) });
 }
 
 const SHEET_HALF: V2 = [0.15, 1.5];
@@ -588,13 +589,13 @@ export function sailWarning(before: Resolved, after: Resolved, ghostId: string):
   const ghost = after.deployables.find(d => d.id === ghostId);
   if (ghost?.kind === 'sail') {
     const touching = after.deployables.filter(d => d.kind === 'sail' && d.id !== ghostId && sheetsTouch(d, ghost));
-    if (touching.length) return `Слишком близко к ${touching.length === 1 ? 'парусу' : 'парусам'} ${touching.map(d => named(d.id)).join(', ')}: полотна задевают друг друга`;
+    if (touching.length) return t('Слишком близко к {sails} {ids}: полотна задевают друг друга', { sails: plural(touching.length, ['парусу', 'парусам', 'парусам'], ['sail', 'sails']), ids: touching.map(d => named(d.id)).join(', ') });
   }
   const was = blockedSails(before), now = blockedSails(after);
   const own = now.get(ghostId);
-  if (own) return `Парус не будет тянуть: ${describeBlock(own)}`;
+  if (own) return t('Парус не будет тянуть: {why}', { why: describeBlock(own) });
   const newly = [...now.keys()].filter(id => !was.has(id));
-  if (newly.length) return `Заслонит ${newly.length === 1 ? 'парус' : 'паруса'} ${newly.map(named).join(', ')}: они перестанут тянуть`;
+  if (newly.length) return t('Заслонит {sails} {ids}: они перестанут тянуть', { sails: plural(newly.length, ['парус', 'паруса', 'паруса'], ['sail', 'sails']), ids: newly.map(named).join(', ') });
   return null;
 }
 
@@ -622,18 +623,18 @@ export function boatStats(resolved: Resolved): BoatStats {
   for (const d of objects) add(build, objectCost(d.kind));
   const engines = count['small-engine'] ?? 0, sails = count['sail'] ?? 0, wheels = count['steering-wheel'] ?? 0;
   const checks: Check[] = [
-    { ok: hulls.length > 0, text: 'Есть хотя бы один корпус' },
-    { ok: blocks.length <= MAX_BLOCKS, text: `Блоков ${blocks.length} из ${MAX_BLOCKS}` },
-    { ok: objects.length <= MAX_DEPLOYABLES, text: `Объектов ${objects.length} из ${MAX_DEPLOYABLES}` },
-    { ok: connected(blocks), text: 'Все блоки соединены в одно целое' },
-    { ok: wheels === 1, text: wheels > 1 ? `Штурвалов ${wheels}, нужен ровно один` : 'Штурвал стоит: он задаёт нос корабля' },
-    { ok: sails + engines > 0, text: 'Есть парус или мотор' },
-    { ok: blocked.size === 0, text: blocked.size ? `Заслонено парусов: ${blocked.size} из ${sails}, они не тянут` : 'Ни один парус не заслонён' },
-    { ok: engines <= OBJECT_LIMIT['small-engine']!, text: `Моторов ${engines} из ${OBJECT_LIMIT['small-engine']}` },
-    { ok: sails <= OBJECT_LIMIT['sail']!, text: `Парусов ${sails} из ${OBJECT_LIMIT['sail']}` },
+    { ok: hulls.length > 0, text: t('Есть хотя бы один корпус') },
+    { ok: blocks.length <= MAX_BLOCKS, text: t('Блоков {n} из {max}', { n: blocks.length, max: MAX_BLOCKS }) },
+    { ok: objects.length <= MAX_DEPLOYABLES, text: t('Объектов {n} из {max}', { n: objects.length, max: MAX_DEPLOYABLES }) },
+    { ok: connected(blocks), text: t('Все блоки соединены в одно целое') },
+    { ok: wheels === 1, text: wheels > 1 ? t('Штурвалов {n}, нужен ровно один', { n: wheels }) : t('Штурвал стоит: он задаёт нос корабля') },
+    { ok: sails + engines > 0, text: t('Есть парус или мотор') },
+    { ok: blocked.size === 0, text: blocked.size ? t('Заслонено парусов: {n} из {max}, они не тянут', { n: blocked.size, max: sails }) : t('Ни один парус не заслонён') },
+    { ok: engines <= OBJECT_LIMIT['small-engine']!, text: t('Моторов {n} из {max}', { n: engines, max: OBJECT_LIMIT['small-engine']! }) },
+    { ok: sails <= OBJECT_LIMIT['sail']!, text: t('Парусов {n} из {max}', { n: sails, max: OBJECT_LIMIT['sail']! }) },
   ];
   const full = run(objects, d => sail(d) + engine(d), body);
-  if (full?.yaw && full.yaw.hold > 1) checks.push({ ok: false, text: `Штурвал не удержит прямой ход: нужно ${Math.round(full.yaw.hold * 100)}% поворота` });
+  if (full?.yaw && full.yaw.hold > 1) checks.push({ ok: false, text: t('Штурвал не удержит прямой ход: нужно {p}% поворота', { p: Math.round(full.yaw.hold * 100) }) });
   return {
     blocks: blocks.length, hulls: hulls.length, objects: objects.length, count, massBlocks, mass, health, forward, hasWheel: !!wheel,
     bow: hulls.length ? { width: bowWidth, drag: dragFor(bowWidth) } : null,

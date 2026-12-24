@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { CameraMode } from './Viewer3D';
+import { isEn, t } from '../i18n/index.ts';
 
 interface Toggle {
   label: string;
@@ -50,7 +51,7 @@ const ViewSettings: React.FC<Props> = ({ camera, setCamera, fov, fovRange, setFo
 
   return (
     <div className="view-settings" ref={root} onMouseEnter={enter} onMouseLeave={leave}>
-      <button type="button" className={`bp__icon-btn view-settings__btn${open ? ' bp__icon-btn--active' : ''}`} onClick={() => setPinned(v => !v)} aria-expanded={open} aria-haspopup="true" aria-label="Настройки сцены">
+      <button type="button" className={`bp__icon-btn view-settings__btn${open ? ' bp__icon-btn--active' : ''}`} onClick={() => setPinned(v => !v)} aria-expanded={open} aria-haspopup="true" aria-label={t('Настройки сцены')}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="3" />
           <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
@@ -58,25 +59,25 @@ const ViewSettings: React.FC<Props> = ({ camera, setCamera, fov, fovRange, setFo
       </button>
       {open && (
         <div className="view-settings__menu" role="menu">
-          <div className="view-settings__title">Камера</div>
-          <div className="view-settings__seg" role="group" aria-label="Камера">
-            {([['fly', 'Полёт', 'Клик по сцене — захват мыши, WASD — лететь, Esc — отпустить'], ['orbit', 'Орбита', 'Вращать перетаскиванием, колесо — приближать']] as [CameraMode, string, string][]).map(([id, label, hint]) => (
+          <div className="view-settings__title">{t('Камера')}</div>
+          <div className="view-settings__seg" role="group" aria-label={t('Камера')}>
+            {([['fly', isEn ? 'Fly' : 'Полёт', t('Клик по сцене — захват мыши, WASD — лететь, Esc — отпустить')], ['orbit', t('Орбита'), t('Вращать перетаскиванием, колесо — приближать')]] as [CameraMode, string, string][]).map(([id, label, hint]) => (
               <button key={id} type="button" className={camera === id ? 'view-settings__seg--on' : ''} onClick={() => setCamera(id)} aria-pressed={camera === id} title={hint}>{label}</button>
             ))}
           </div>
-          <label className="view-settings__fov" title={`Угол обзора по вертикали, как graphics.fov в игре; двойной клик — ${fovRange.default}°`}>
-            <span>Обзор</span>
-            <input type="range" min={fovRange.min} max={fovRange.max} step={1} value={fov} onChange={e => setFov(Number(e.target.value))} onDoubleClick={() => setFov(fovRange.default)} aria-label="Угол обзора" />
+          <label className="view-settings__fov" title={t('Угол обзора по вертикали, как graphics.fov в игре; двойной клик — {d}°', { d: fovRange.default })}>
+            <span>{t('Обзор')}</span>
+            <input type="range" min={fovRange.min} max={fovRange.max} step={1} value={fov} onChange={e => setFov(Number(e.target.value))} onDoubleClick={() => setFov(fovRange.default)} aria-label={t('Угол обзора')} />
             <output>{fov}°</output>
           </label>
-          <div className="view-settings__title">Показывать</div>
-          {toggles.map(t => (
-            <label key={t.label} className="view-settings__row">
-              <input type="checkbox" checked={t.on} onChange={e => t.set(e.target.checked)} />
+          <div className="view-settings__title">{t('Показывать')}</div>
+          {toggles.map(tg => (
+            <label key={tg.label} className="view-settings__row">
+              <input type="checkbox" checked={tg.on} onChange={e => tg.set(e.target.checked)} />
               <span>
-                {t.label}
-                {t.muted && <em> · {t.muted}</em>}
-                <small>{t.hint}</small>
+                {tg.label}
+                {tg.muted && <em> · {tg.muted}</em>}
+                <small>{tg.hint}</small>
               </span>
             </label>
           ))}

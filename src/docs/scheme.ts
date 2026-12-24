@@ -1,13 +1,14 @@
 import { iconUrl } from './icons.ts';
+import { t } from '../i18n/index.ts';
 
 export type LinkKind = 'wire' | 'pipe' | 'belt';
 
 export const LINK_KINDS: readonly LinkKind[] = ['wire', 'pipe', 'belt'];
 
 export const LINK_LABEL: Record<LinkKind, string> = {
-  wire: 'электричество',
-  pipe: 'вода',
-  belt: 'предметы',
+  wire: t('электричество'),
+  pipe: t('вода'),
+  belt: t('предметы'),
 };
 
 export interface SchemeNode {

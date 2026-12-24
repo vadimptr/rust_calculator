@@ -12,6 +12,7 @@
  */
 import type { DeployableKind, Grade } from './types.ts';
 import type { ExplosiveType } from '../types/index.ts';
+import { t } from '../i18n/index.ts';
 
 export type Explosive = ExplosiveType;
 
@@ -81,12 +82,12 @@ export interface ExplosiveData {
 
 /** Числа префабов rocket_basic, explosive.timed.deployed, explosive.satchel.deployed, ammo_rifle_explosive. */
 export const EXPLOSIVE_DATA: Record<Explosive, ExplosiveData> = {
-  rocket: { label: 'Ракета', sulfur: 1400, damage: { Explosion: 275, Blunt: 75 }, rmin: 1, r: 3.8, contact: false, standoff: 0.39, visOffset: 0 },
+  rocket: { label: t('Ракета'), sulfur: 1400, damage: { Explosion: 275, Blunt: 75 }, rmin: 1, r: 3.8, contact: false, standoff: 0.39, visOffset: 0 },
   c4: { label: 'C4', sulfur: 2200, damage: { Explosion: 550 }, rmin: 0, r: 4, contact: true, standoff: 0, visOffset: 0 },
-  satchel: { label: 'Сачель', sulfur: 480, damage: { Explosion: 75, Blunt: 200, Stab: 200 }, rmin: 0, r: 4, contact: true, standoff: 0, visOffset: 0 },
+  satchel: { label: t('Сачель'), sulfur: 480, damage: { Explosion: 75, Blunt: 200, Stab: 200 }, rmin: 0, r: 4, contact: true, standoff: 0, visOffset: 0 },
   // ItemModProjectileRadialDamage: Explosion 5, радиус 1.5, падение 1 − d/r от точки попадания,
   // задетый пулей блок не исключается; видимость — из точки на 0.1 м ближе к стрелку
-  explosiveAmmo: { label: 'Разрывной патрон', sulfur: 25, damage: { Explosion: 5 }, rmin: 0, r: 1.5, contact: false, direct: { Bullet: 50, Explosion: 0.01 }, standoff: 0, visOffset: 0.1 },
+  explosiveAmmo: { label: t('Разрывной патрон'), sulfur: 25, damage: { Explosion: 5 }, rmin: 0, r: 1.5, contact: false, direct: { Bullet: 50, Explosion: 0.01 }, standoff: 0, visOffset: 0.1 },
 };
 
 /** Цель урона: здоровье, защита и есть ли у неё «твёрдая сторона». */

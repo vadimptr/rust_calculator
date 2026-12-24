@@ -11,6 +11,7 @@ import { groundTerrain } from './terrain.ts';
 import { balloonClash, blocksBalloon } from './airship.ts';
 import { unstable } from './stability.ts';
 import type { Attach, Blueprint, Deployable, DeployableKind, Element, ElementKind, Grade, Resolved, ResolvedElement, Socket, Transform, Wire } from './types.ts';
+import { t } from '../i18n/index.ts';
 
 const round3 = (v: number) => Math.round(v * 1000) / 1000 + 0;
 const norm360 = (a: number) => ((a % 360) + 360) % 360;
@@ -19,20 +20,20 @@ export const GRADES: Grade[] = ['twig', 'wood', 'stone', 'metal', 'armored'];
 
 /** Строительный план Rust: все конструкции в порядке игрового меню (Construction.info.order). */
 export const BUILD_PLAN: { group: string; kinds: ElementKind[] }[] = [
-  { group: 'Фундаменты', kinds: ['square-foundation', 'triangle-foundation', 'foundation-steps', 'ramp'] },
-  { group: 'Полы', kinds: ['square-floor', 'triangle-floor', 'floor-frame', 'triangle-floor-frame'] },
-  { group: 'Стены', kinds: ['wall', 'doorway', 'window-frame', 'wall-frame', 'half-wall', 'low-wall'] },
-  { group: 'Лестницы', kinds: ['stairs-l-shape', 'u-shaped-stairs', 'spiral-stairs', 'spiral-stairs-triangle'] },
-  { group: 'Крыши', kinds: ['roof', 'roof-triangle'] },
+  { group: t('Фундаменты'), kinds: ['square-foundation', 'triangle-foundation', 'foundation-steps', 'ramp'] },
+  { group: t('Полы'), kinds: ['square-floor', 'triangle-floor', 'floor-frame', 'triangle-floor-frame'] },
+  { group: t('Стены'), kinds: ['wall', 'doorway', 'window-frame', 'wall-frame', 'half-wall', 'low-wall'] },
+  { group: t('Лестницы'), kinds: ['stairs-l-shape', 'u-shaped-stairs', 'spiral-stairs', 'spiral-stairs-triangle'] },
+  { group: t('Крыши'), kinds: ['roof', 'roof-triangle'] },
 ];
 
 /** Объекты, которые ставятся в режиме стройки. */
 export const DEPLOY_PLAN: { group: string; kinds: DeployableKind[] }[] = [
-  { group: 'Двери', kinds: ['wooden-door', 'sheet-metal-door', 'armored-door'] },
-  { group: 'Двойные и гаражные', kinds: ['wooden-double-door', 'sheet-metal-double-door', 'armored-double-door', 'garage-door'] },
-  { group: 'В окно', kinds: ['strengthened-glass-window', 'reinforced-glass-window', 'metal-window-bars', 'metal-embrasure'] },
-  { group: 'Люки', kinds: HATCHES },
-  { group: 'Прочее', kinds: ['tool-cupboard', 'drop-box'] },
+  { group: t('Двери'), kinds: ['wooden-door', 'sheet-metal-door', 'armored-door'] },
+  { group: t('Двойные и гаражные'), kinds: ['wooden-double-door', 'sheet-metal-double-door', 'armored-double-door', 'garage-door'] },
+  { group: t('В окно'), kinds: ['strengthened-glass-window', 'reinforced-glass-window', 'metal-window-bars', 'metal-embrasure'] },
+  { group: t('Люки'), kinds: HATCHES },
+  { group: t('Прочее'), kinds: ['tool-cupboard', 'drop-box'] },
 ];
 
 const ID_PREFIX: Record<ElementKind, string> = {
@@ -62,7 +63,7 @@ export function freshId(bp: Blueprint, kind: ElementKind | DeployableKind): stri
 }
 
 /** Пустая постройка: один квадратный фундамент из веток, как первый блок в игре. */
-export function newBlueprint(name = 'Новая постройка', foundation: ElementKind = 'square-foundation', position: [number, number, number] = [0, 0, 0], rotation = 0): Blueprint {
+export function newBlueprint(name = t('Новая постройка'), foundation: ElementKind = 'square-foundation', position: [number, number, number] = [0, 0, 0], rotation = 0): Blueprint {
   return {
     formatVersion: '2.0',
     meta: { name, gameVersion: '2026-09', tags: ['custom'] },

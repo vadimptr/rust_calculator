@@ -1,4 +1,5 @@
 import type { DeployableKind, Issue, ResolvedDeployable, ResolvedWire, Wire, WireKind } from './types.ts';
+import { t } from '../i18n/index.ts';
 
 export type SlotType = 'power' | 'fluid';
 
@@ -109,11 +110,11 @@ export function resolveWires(wires: Wire[], deployables: ResolvedDeployable[], i
     const a = byId.get(w.from.id), b = byId.get(w.to.id);
     const from = a && slotInfo(a.kind, 'out', w.from.slot), to = b && slotInfo(b.kind, 'in', w.to.slot);
     const bad = (text: string) => issues.push({ level: 'warning', code: 'V30', id: w.id, message: text });
-    if (!a || !b || !from || !to) { bad(`Провод ${w.id}: нет такого выхода или входа`); continue; }
-    if (from.type !== w.kind || to.type !== w.kind) { bad(`Провод ${w.id}: ${w.kind === 'power' ? 'электричество' : 'вода'} не подключается к этому слоту`); continue; }
-    if (a.id === b.id) { bad(`Провод ${w.id}: объект нельзя соединить сам с собой`); continue; }
+    if (!a || !b || !from || !to) { bad(t('Провод {id}: нет такого выхода или входа', { id: w.id })); continue; }
+    if (from.type !== w.kind || to.type !== w.kind) { bad(t('Провод {id}: {kind} не подключается к этому слоту', { id: w.id, kind: w.kind === 'power' ? t('электричество') : t('вода') })); continue; }
+    if (a.id === b.id) { bad(t('Провод {id}: объект нельзя соединить сам с собой', { id: w.id })); continue; }
     const ki = `${b.id}/${w.to.slot}`, ko = `${a.id}/${w.from.slot}`;
-    if (usedIn.has(ki) || usedOut.has(ko)) { bad(`Провод ${w.id}: в слот уже подключён другой провод`); continue; }
+    if (usedIn.has(ki) || usedOut.has(ko)) { bad(t('Провод {id}: в слот уже подключён другой провод', { id: w.id })); continue; }
     usedIn.add(ki); usedOut.add(ko);
     const path: V3[] = [slotWorld(a, from), ...(w.points ?? []), slotWorld(b, to)];
     out.push({ ...w, path, length: pathLength(path) });

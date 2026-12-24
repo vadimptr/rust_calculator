@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BUILD_PLAN, GRADES, regradeTargets } from '../blueprint/editor.ts';
 import type { Regrade } from '../blueprint/editor.ts';
 import type { Blueprint, ElementKind, Grade } from '../blueprint/types.ts';
+import { t } from '../i18n/index.ts';
 
 interface Props {
   open: boolean;
@@ -48,14 +49,14 @@ const GradeDialog: React.FC<Props> = ({ open, blueprint, kindLabels, gradeLabels
   return (
     <dialog ref={ref} className="grade-dialog" onCancel={e => { e.preventDefault(); onClose(); }} onClick={e => { if (e.target === ref.current) onClose(); }} aria-labelledby="grade-dialog-title">
       <form method="dialog" className="grade-dialog__body" onSubmit={e => { e.preventDefault(); if (targets) onApply(request); }}>
-        <h2 id="grade-dialog-title" className="grade-dialog__title">Сменить материал блоков</h2>
+        <h2 id="grade-dialog-title" className="grade-dialog__title">{t('Сменить материал блоков')}</h2>
 
         <section className="grade-dialog__section">
           <div className="grade-dialog__head">
-            <span className="bp__section-title">Типы блоков</span>
-            <button type="button" className="grade-dialog__link" onClick={() => setKinds(all ? new Set() : new Set(counts.keys()))}>{all ? 'Снять все' : 'Выбрать все'}</button>
+            <span className="bp__section-title">{t('Типы блоков')}</span>
+            <button type="button" className="grade-dialog__link" onClick={() => setKinds(all ? new Set() : new Set(counts.keys()))}>{all ? t('Снять все') : t('Выбрать все')}</button>
           </div>
-          {groups.length === 0 && <p className="grade-dialog__empty">В схеме пока нет блоков</p>}
+          {groups.length === 0 && <p className="grade-dialog__empty">{t('В схеме пока нет блоков')}</p>}
           <div className="grade-dialog__groups">
             {groups.map(g => (
               <fieldset key={g.group} className="grade-dialog__group">
@@ -78,19 +79,19 @@ const GradeDialog: React.FC<Props> = ({ open, blueprint, kindLabels, gradeLabels
         </section>
 
         <section className="grade-dialog__section">
-          <span className="bp__section-title">Из материала</span>
-          <div className="grade-dialog__grades" role="radiogroup" aria-label="Из материала">
+          <span className="bp__section-title">{t('Из материала')}</span>
+          <div className="grade-dialog__grades" role="radiogroup" aria-label={t('Из материала')}>
             {(['any', ...GRADES] as (Grade | 'any')[]).map(g => (
               <button key={g} type="button" role="radio" aria-checked={from === g} className={`raid-tier__btn raid-tier__btn--sm${from === g ? ' raid-tier__btn--active' : ''}`} onClick={() => setFrom(g)}>
-                {g === 'any' ? 'Любой' : gradeLabels[g]}
+                {g === 'any' ? t('Любой') : gradeLabels[g]}
               </button>
             ))}
           </div>
         </section>
 
         <section className="grade-dialog__section">
-          <span className="bp__section-title">В материал</span>
-          <div className="grade-dialog__grades" role="radiogroup" aria-label="В материал">
+          <span className="bp__section-title">{t('В материал')}</span>
+          <div className="grade-dialog__grades" role="radiogroup" aria-label={t('В материал')}>
             {GRADES.map(g => (
               <button key={g} type="button" role="radio" aria-checked={to === g} className={`raid-tier__btn raid-tier__btn--sm${to === g ? ' raid-tier__btn--active' : ''}`} onClick={() => setTo(g)}>
                 {gradeLabels[g]}
@@ -99,10 +100,10 @@ const GradeDialog: React.FC<Props> = ({ open, blueprint, kindLabels, gradeLabels
           </div>
         </section>
 
-        <p className="grade-dialog__summary">{targets ? `Изменится блоков: ${targets}` : 'Под выбор не попал ни один блок'}</p>
+        <p className="grade-dialog__summary">{targets ? t('Изменится блоков: {n}', { n: targets }) : t('Под выбор не попал ни один блок')}</p>
         <div className="grade-dialog__actions">
-          <button type="button" className="raid-tier__btn" onClick={onClose}>Отмена</button>
-          <button type="submit" className="bp__upload-btn" disabled={!targets}>Изменить</button>
+          <button type="button" className="raid-tier__btn" onClick={onClose}>{t('Отмена')}</button>
+          <button type="submit" className="bp__upload-btn" disabled={!targets}>{t('Изменить')}</button>
         </div>
       </form>
     </dialog>

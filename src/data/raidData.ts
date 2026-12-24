@@ -5,6 +5,7 @@ import type {
   RaidMethod,
   Tier,
 } from '../types/index.ts';
+import { t } from '../i18n/index.ts';
 
 /**
  * Стоимость крафта одной единицы каждой взрывчатки в сырых ресурсах.
@@ -25,7 +26,7 @@ export const EXPLOSIVE_COSTS: Record<ExplosiveType, ExplosiveCost> = {
 export const RAID_RULES: Record<Tier, RaidCostRule> = {
   wood: {
     blockId: 'wood',
-    blockName: 'Дерево',
+    blockName: t('Дерево'),
     satchel: 3,
     rocket: 2,
     c4: 1,
@@ -34,7 +35,7 @@ export const RAID_RULES: Record<Tier, RaidCostRule> = {
   },
   stone: {
     blockId: 'stone',
-    blockName: 'Камень',
+    blockName: t('Камень'),
     satchel: 10,
     rocket: 4,
     c4: 2,
@@ -43,7 +44,7 @@ export const RAID_RULES: Record<Tier, RaidCostRule> = {
   },
   metal: {
     blockId: 'metal',
-    blockName: 'Металл',
+    blockName: t('Металл'),
     satchel: 23,
     rocket: 8,
     c4: 4,
@@ -52,7 +53,7 @@ export const RAID_RULES: Record<Tier, RaidCostRule> = {
   },
   armored: {
     blockId: 'armored',
-    blockName: 'МВК',
+    blockName: t('МВК'),
     satchel: 46,
     rocket: 15,
     c4: 8,
@@ -66,10 +67,10 @@ export const DEFAULT_TIER: Tier = 'stone';
 export const TIER_ORDER: Tier[] = ['wood', 'stone', 'metal', 'armored'];
 
 export const TIER_LABELS: Record<Tier, string> = {
-  wood: 'Дерево',
-  stone: 'Камень',
-  metal: 'Металл',
-  armored: 'МВК',
+  wood: t('Дерево'),
+  stone: t('Камень'),
+  metal: t('Металл'),
+  armored: t('МВК'),
 };
 
 export const RAID_METHOD_ORDER: RaidMethod[] = [
@@ -81,17 +82,17 @@ export const RAID_METHOD_ORDER: RaidMethod[] = [
 ];
 
 export const RAID_METHOD_LABELS: Record<RaidMethod, string> = {
-  satchel: 'Только сачели',
-  rocket: 'Только ракеты',
-  c4: 'Только C4',
-  explosiveAmmo: 'Только explosive ammo',
-  optimal: 'Оптимальный рейд',
+  satchel: t('Только сачели'),
+  rocket: t('Только ракеты'),
+  c4: t('Только C4'),
+  explosiveAmmo: t('Только explosive ammo'),
+  optimal: t('Оптимальный рейд'),
 };
 
 /** Короткие имена взрывчатки для колонки «Чем рейдим». */
 export const EXPLOSIVE_SHORT_LABELS: Record<ExplosiveType, string> = {
-  satchel: 'Сачель',
-  rocket: 'Ракета',
+  satchel: t('Сачель'),
+  rocket: t('Ракета'),
   c4: 'C4',
   explosiveAmmo: 'Ammo',
 };
